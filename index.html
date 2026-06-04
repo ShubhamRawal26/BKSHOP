@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Store</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        themeBg: 'var(--bg-color)',
+                        themeText: 'var(--text-color)',
+                        themeAccent: 'var(--accent-color)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --accent-color: #f3f4f6;
+            --border-color: #e5e7eb;
+        }
+
+        .dark-theme {
+            --bg-color: #111827;
+            --text-color: #ffffff;
+            --accent-color: #1f2937;
+            --border-color: #374151;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .theme-border { border-color: var(--border-color); }
+        .theme-bg-accent { background-color: var(--accent-color); }
+
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        html { scroll-behavior: smooth; }
+
+        /* Loader */
+        .loader {
+            border: 3px solid var(--accent-color);
+            border-top: 3px solid var(--text-color);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col relative">
+
+    <!-- OVERLAYS -->
+    <div id="loader-overlay" class="fixed inset-0 bg-white/80 z-[100] flex flex-col items-center justify-center transition-opacity duration-300">
+        <div class="loader mb-4 border-t-black"></div>
+        <p class="text-sm font-medium tracking-widest uppercase text-black">Loading Store...</p>
+    </div>
+
+    <!-- MAIN STORE LAYOUT -->
+    <div id="store-layout" class="w-full flex-1 flex flex-col">
+        <!-- Header -->
+        <div class="bg-black text-white text-[10px] uppercase tracking-widest text-center py-2 px-4" id="announcement-bar">
+            Free shipping on orders over $150
+        </div>
+        
+        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b theme-border shadow-sm transition-colors" style="background-color: var(--bg-color);">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+                
+                <div class="flex-1 flex items-center">
+                    <button class="lg:hidden p-2 -ml-2" onclick="window.toggleMenu(true)">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <nav class="hidden lg:flex items-center gap-8">
+                        <button onclick="window.navigate('plp')" class="text-sm tracking-wide hover:opacity-50 transition-colors uppercase">Shop All</button>
+                    </nav>
+                </div>
+
+                <div class="flex-shrink-0 cursor-pointer text-center" onclick="window.navigate('home')">
+                    <span id="store-logo" class="text-2xl sm:text-3xl font-serif tracking-widest font-bold uppercase">VOGUE</span>
+                </div>
+
+                <div class="flex-1 flex items-center justify-end gap-3 sm:gap-5">
+                    <button class="hidden sm:block p-2 hover:opacity-50 transition-colors"><i data-lucide="search" class="w-5 h-5"></i></button>
+                    <button class="relative p-2 hover:opacity-50 transition-colors flex items-center" onclick="window.toggleCart(true)">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="cart-count-badge" class="absolute bottom-1 right-1 w-4 h-4 bg-black text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Store Content -->
+        <main id="store-content" class="flex-1 relative z-10 animate-in fade-in duration-500"></main>
+
+        <!-- Footer -->
+        <footer class="border-t theme-border py-12 mt-auto">
+            <div class="max-w-[1600px] mx-auto px-4 sm:px-8 text-center text-sm opacity-60">
+                <p>&copy; <span id="footer-year">2026</span> <span id="footer-store-name">VOGUE</span>. All rights reserved.</p>
+                <button onclick="window.promptAdminLogin()" class="mt-4 text-[10px] uppercase tracking-widest hover:underline">Admin Login</button>
+            </div>
+        </footer>
+
+        <!-- Mobile Menu Drawer -->
+        <div id="menu-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleMenu(false)"></div>
+        <div id="menu-drawer" class="fixed top-0 left-0 h-full w-[85%] max-w-sm z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full" style="background-color: var(--bg-color);">
+            <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
+                <span class="text-xl font-serif tracking-widest font-bold uppercase" id="menu-logo">VOGUE</span>
+                <button onclick="window.toggleMenu(false)" class="opacity-50 hover:opacity-100 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="p-6 flex flex-col gap-6 text-left">
+                <button onclick="window.navigate('home'); window.toggleMenu(false);" class="text-left text-xl font-light tracking-wide uppercase">Home</button>
+                <button onclick="window.navigate('plp'); window.toggleMenu(false);" class="text-left text-xl font-light tracking-wide uppercase">Shop All</button>
+            </div>
+        </div>
+
+        <!-- Cart Drawer -->
+        <div id="cart-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleCart(false)"></div>
+        <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[400px] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out translate-x-full" style="background-color: var(--bg-color);">
+            <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
+                <h2 class="text-sm font-medium tracking-widest uppercase">Your Cart</h2>
+                <button onclick="window.toggleCart(false)" class="opacity-50 hover:opacity-100 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-6"></div>
+            <div id="cart-footer" class="p-6 theme-bg-accent border-t theme-border hidden">
+                <div class="flex justify-between items-center mb-4 text-sm">
+                    <span class="uppercase tracking-wide opacity-70">Subtotal</span>
+                    <span id="cart-total" class="font-medium">$0.00</span>
+                </div>
+                <p class="text-xs opacity-60 mb-6 tracking-wide text-center">Taxes and shipping calculated at checkout</p>
+                <button onclick="window.navigate('checkout'); window.toggleCart(false);" class="w-full py-4 text-sm uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">
+                    Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN LAYOUT -->
+    <div id="admin-layout" class="w-full min-h-screen bg-gray-50 text-gray-900 hidden flex-col">
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-30 shadow-sm">
+            <h1 class="text-xl font-serif font-bold tracking-widest">STORE ADMIN</h1>
+            <div class="flex gap-4">
+                <button onclick="window.navigateAdmin('dashboard')" class="text-sm font-medium hover:text-gray-500">Dashboard</button>
+                <button onclick="window.navigateAdmin('products')" class="text-sm font-medium hover:text-gray-500">Products</button>
+                <button onclick="window.navigateAdmin('settings')" class="text-sm font-medium hover:text-gray-500">Settings</button>
+                <button onclick="window.logoutAdmin()" class="text-sm font-medium text-red-600 hover:text-red-800 ml-4 border-l pl-4">Exit Admin</button>
+            </div>
+        </header>
+        <main id="admin-content" class="flex-1 p-6 max-w-6xl mx-auto w-full"></main>
+    </div>
+
+    <!-- CUSTOM MODAL (Replaces default alert/prompt/confirm) -->
+    <div id="custom-modal-backdrop" class="fixed inset-0 bg-black/60 z-[200] hidden flex-col items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+        <div id="custom-modal-box" class="bg-white rounded-lg p-6 w-full max-w-sm shadow-2xl transform scale-95 transition-transform" style="background-color: var(--bg-color); color: var(--text-color);">
+            <h3 id="custom-modal-title" class="text-lg font-serif font-bold mb-2">Message</h3>
+            <p id="custom-modal-text" class="text-sm opacity-80 mb-4"></p>
+            <input type="password" id="custom-modal-input" class="w-full p-3 border theme-border bg-transparent outline-none rounded mb-4 hidden focus:ring-1 focus:ring-black">
+            <div class="flex justify-end gap-3 mt-4">
+                <button id="custom-modal-cancel" class="px-4 py-2 text-sm opacity-70 hover:opacity-100 hidden">Cancel</button>
+                <button id="custom-modal-confirm" class="bg-black text-white px-4 py-2 text-sm rounded hover:bg-gray-800 transition-colors" style="background-color: var(--text-color); color: var(--bg-color);">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK Setup -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+
+        // User's Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCs0kSAgMmTxhYeC4z0k55QOKdYTFHvBHs",
+            authDomain: "studio-7023892107-1ea9a.firebaseapp.com",
+            databaseURL: "https://studio-7023892107-1ea9a-default-rtdb.firebaseio.com",
+            projectId: "studio-7023892107-1ea9a",
+            storageBucket: "studio-7023892107-1ea9a.firebasestorage.app",
+            messagingSenderId: "224795299345",
+            appId: "1:224795299345:web:53cd3218a2bef6b435ebb0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const storage = getStorage(app);
+
+        // Global State
+        window.storeData = {
+            products: {},
+            orders: {},
+            settings: { storeName: "VOGUE", theme: "light" },
+            cart: [],
+            activeProduct: null,
+            currentView: 'home',
+            adminView: 'dashboard'
+        };
+
+        // --- CUSTOM UI MODAL LOGIC ---
+        window.customModal = (type, message, callback) => {
+            const backdrop = document.getElementById('custom-modal-backdrop');
+            const box = document.getElementById('custom-modal-box');
+            const title = document.getElementById('custom-modal-title');
+            const text = document.getElementById('custom-modal-text');
+            const input = document.getElementById('custom-modal-input');
+            const cancelBtn = document.getElementById('custom-modal-cancel');
+            const confirmBtn = document.getElementById('custom-modal-confirm');
+
+            input.classList.add('hidden');
+            input.value = '';
+            cancelBtn.classList.add('hidden');
+            
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('flex');
+            setTimeout(() => box.classList.replace('scale-95', 'scale-100'), 10);
+
+            const close = () => {
+                box.classList.replace('scale-100', 'scale-95');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                    backdrop.classList.remove('flex');
+                }, 150);
+                confirmBtn.onclick = null;
+                cancelBtn.onclick = null;
+            };
+
+            if (type === 'alert') {
+                title.innerText = "Notice";
+                text.innerText = message;
+                confirmBtn.onclick = () => { close(); if(callback) callback(); };
+            } 
+            else if (type === 'confirm') {
+                title.innerText = "Confirm";
+                text.innerText = message;
+                cancelBtn.classList.remove('hidden');
+                cancelBtn.onclick = () => { close(); callback(false); };
+                confirmBtn.onclick = () => { close(); callback(true); };
+            }
+            else if (type === 'prompt') {
+                title.innerText = "Admin Access";
+                text.innerText = message;
+                input.classList.remove('hidden');
+                cancelBtn.classList.remove('hidden');
+                setTimeout(() => input.focus(), 50);
+                cancelBtn.onclick = () => { close(); callback(null); };
+                confirmBtn.onclick = () => { close(); callback(input.value); };
+            }
+        };
+
+        // --- FIREBASE LISTENERS ---
+        onValue(ref(db, 'settings'), (snapshot) => {
+            if (snapshot.exists()) {
+                window.storeData.settings = { ...window.storeData.settings, ...snapshot.val() };
+                applySettings();
+            }
+        });
+
+        onValue(ref(db, 'products'), (snapshot) => {
+            document.getElementById('loader-overlay').style.opacity = '0';
+            setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
+            
+            if (snapshot.exists()) {
+                window.storeData.products = snapshot.val();
+                if(window.storeData.currentView !== 'checkout') window.renderStore();
+                if(document.getElementById('admin-layout').style.display === 'flex') window.renderAdmin();
+            } else {
+                // Auto seed initial data if empty
+                seedInitialData();
+            }
+        });
+
+        onValue(ref(db, 'orders'), (snapshot) => {
+            if (snapshot.exists()) {
+                window.storeData.orders = snapshot.val();
+                if(document.getElementById('admin-layout').style.display === 'flex') window.renderAdmin();
+            }
+        });
+
+        // --- STORE LOGIC ---
+        function applySettings() {
+            const { storeName, theme } = window.storeData.settings;
+            document.getElementById('store-logo').innerText = storeName;
+            document.getElementById('footer-store-name').innerText = storeName;
+            if(document.getElementById('menu-logo')) {
+                document.getElementById('menu-logo').innerText = storeName;
+            }
+            document.title = storeName;
+            
+            if(theme === 'dark') {
+                document.body.classList.add('dark-theme');
+                document.getElementById('cart-count-badge').classList.replace('bg-black', 'bg-white');
+                document.getElementById('cart-count-badge').classList.replace('text-white', 'text-black');
+            } else {
+                document.body.classList.remove('dark-theme');
+                document.getElementById('cart-count-badge').classList.replace('bg-white', 'bg-black');
+                document.getElementById('cart-count-badge').classList.replace('text-black', 'text-white');
+            }
+        }
+
+        window.navigate = (view, productId = null) => {
+            window.storeData.currentView = view;
+            if (productId) window.storeData.activeProduct = window.storeData.products[productId];
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.renderStore();
+        };
+
+        window.toggleMenu = (show) => {
+            const drawer = document.getElementById('menu-drawer');
+            const backdrop = document.getElementById('menu-backdrop');
+            if(show) {
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                drawer.classList.remove('-translate-x-full');
+            } else {
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                drawer.classList.add('-translate-x-full');
+            }
+        };
+
+        window.toggleCart = (show) => {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            if(show) {
+                backdrop.classList.remove('opacity-0', 'pointer-events-none');
+                drawer.classList.remove('translate-x-full');
+                window.renderCart();
+            } else {
+                backdrop.classList.add('opacity-0', 'pointer-events-none');
+                drawer.classList.add('translate-x-full');
+            }
+        };
+
+        window.addToCart = (productId, quantity = 1) => {
+            const product = window.storeData.products[productId];
+            const existing = window.storeData.cart.find(item => item.id === productId);
+            if(existing) {
+                existing.quantity += quantity;
+            } else {
+                window.storeData.cart.push({ id: productId, ...product, quantity });
+            }
+            updateCartBadge();
+            window.toggleCart(true);
+        };
+
+        window.updateCartQty = (index, delta) => {
+            window.storeData.cart[index].quantity += delta;
+            if(window.storeData.cart[index].quantity <= 0) window.storeData.cart.splice(index, 1);
+            updateCartBadge();
+            window.renderCart();
+        };
+
+        function updateCartBadge() {
+            const count = window.storeData.cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cart-count-badge');
+            if(count > 0) {
+                badge.innerText = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        window.renderCart = () => {
+            const container = document.getElementById('cart-items');
+            const footer = document.getElementById('cart-footer');
+            const cart = window.storeData.cart;
+
+            if(cart.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex flex-col items-center justify-center text-center space-y-6">
+                        <i data-lucide="shopping-bag" class="w-12 h-12 opacity-20"></i>
+                        <p class="opacity-60 tracking-wide">Your cart is currently empty.</p>
+                        <button onclick="window.navigate('plp'); window.toggleCart(false);" class="px-6 py-3 bg-black text-white text-sm uppercase tracking-widest hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">Continue Shopping</button>
+                    </div>`;
+                footer.classList.add('hidden');
+            } else {
+                let total = 0;
+                container.innerHTML = cart.map((item, index) => {
+                    total += item.price * item.quantity;
+                    return `
+                    <div class="flex gap-4">
+                        <div class="w-24 aspect-[4/5] flex-shrink-0 theme-bg-accent">
+                            <img src="${item.image}" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex-1 flex flex-col">
+                            <div class="flex justify-between items-start">
+                                <h4 class="text-sm font-medium tracking-wide leading-tight">${item.title}</h4>
+                                <button onclick="window.updateCartQty(${index}, -${item.quantity})" class="opacity-50 hover:opacity-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+                            </div>
+                            <div class="mt-auto flex items-center justify-between">
+                                <div class="flex items-center border theme-border w-fit">
+                                    <button onclick="window.updateCartQty(${index}, -1)" class="p-2 opacity-50 hover:opacity-100"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                                    <span class="w-8 text-center text-xs font-medium">${item.quantity}</span>
+                                    <button onclick="window.updateCartQty(${index}, 1)" class="p-2 opacity-50 hover:opacity-100"><i data-lucide="plus" class="w-3 h-3"></i></button>
+                                </div>
+                                <span class="text-sm font-medium">$${(item.price * item.quantity).toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+                document.getElementById('cart-total').innerText = `$${total.toFixed(2)}`;
+                footer.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        };
+
+        window.renderStore = () => {
+            const content = document.getElementById('store-content');
+            const view = window.storeData.currentView;
+            const products = Object.entries(window.storeData.products).map(([id, data]) => ({id, ...data}));
+
+            let html = '';
+
+            if (view === 'home') {
+                const featured = products.slice(0, 4);
+                html = `
+                    <div class="relative h-[85vh] w-full bg-gray-900 flex items-center justify-center overflow-hidden cursor-pointer" onclick="window.navigate('plp')">
+                        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=2000" class="absolute inset-0 w-full h-full object-cover opacity-60"/>
+                        <div class="relative z-10 text-center px-4 flex flex-col items-center">
+                            <p class="text-white text-xs sm:text-sm tracking-[0.3em] uppercase mb-4 drop-shadow-md">The New Standard</p>
+                            <h1 class="text-5xl sm:text-7xl font-serif text-white mb-8 drop-shadow-lg">Autumn Collection</h1>
+                            <button class="bg-white text-black hover:bg-gray-100 uppercase text-xs px-8 py-3 tracking-widest transition-colors font-medium">Shop Now</button>
+                        </div>
+                    </div>
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
+                        <div class="flex justify-between items-end mb-10 border-b theme-border pb-4">
+                            <h2 class="text-2xl sm:text-3xl font-serif tracking-wide">Trending Now</h2>
+                            <button onclick="window.navigate('plp')" class="text-xs uppercase tracking-widest opacity-70 hover:opacity-100">View All</button>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
+                            ${featured.map(p => productCardHTML(p)).join('')}
+                        </div>
+                    </div>`;
+            } 
+            else if (view === 'plp') {
+                html = `
+                    <div class="py-16 text-center px-4">
+                        <h1 class="text-3xl sm:text-4xl font-serif mb-4">All Products</h1>
+                        <p class="opacity-60 text-sm tracking-wide">Thoughtfully designed for the modern lifestyle.</p>
+                    </div>
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-12">
+                        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-12 sm:gap-x-8">
+                            ${products.map(p => productCardHTML(p)).join('')}
+                        </div>
+                    </div>`;
+            }
+            else if (view === 'pdp') {
+                const p = window.storeData.activeProduct;
+                html = `
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 text-[10px] uppercase tracking-widest opacity-50">
+                        <span class="cursor-pointer hover:opacity-100" onclick="window.navigate('home')">Home</span> / 
+                        <span class="cursor-pointer hover:opacity-100" onclick="window.navigate('plp')">Shop</span> / 
+                        <span>${p.title}</span>
+                    </div>
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 flex flex-col md:flex-row gap-8 lg:gap-16 pb-24">
+                        <div class="w-full md:w-3/5 lg:w-2/3">
+                            <div class="w-full aspect-[4/5] bg-gray-50 dark:bg-gray-800">
+                                <img src="${p.image}" class="w-full h-full object-cover" />
+                            </div>
+                        </div>
+                        <div class="w-full md:w-2/5 lg:w-1/3">
+                            <div class="sticky top-28 space-y-8">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-widest opacity-60 mb-2">VOGUE STUDIO</p>
+                                    <h1 class="text-2xl sm:text-3xl font-serif mb-4">${p.title}</h1>
+                                    <span class="text-xl font-medium">$${parseFloat(p.price).toFixed(2)}</span>
+                                </div>
+                                <div class="pt-6 border-t theme-border">
+                                    <p class="text-sm opacity-80 leading-relaxed font-light">${p.description}</p>
+                                </div>
+                                <button onclick="window.addToCart('${window.storeData.activeProduct.id}')" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">
+                                    Add to Bag
+                                </button>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            else if (view === 'checkout') {
+                const cart = window.storeData.cart;
+                const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+                html = `
+                    <div class="max-w-[1000px] mx-auto py-12 px-4 flex flex-col md:flex-row gap-12">
+                        <div class="w-full md:w-1/2 space-y-6">
+                            <h2 class="text-2xl font-serif border-b theme-border pb-4">Checkout</h2>
+                            <input type="text" id="c-name" placeholder="Full Name" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                            <input type="email" id="c-email" placeholder="Email" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                            <textarea id="c-address" placeholder="Shipping Address" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white h-24"></textarea>
+                            <button onclick="window.processCheckout()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black mt-6">
+                                Place Order - $${total.toFixed(2)}
+                            </button>
+                        </div>
+                        <div class="w-full md:w-1/2 theme-bg-accent p-6 h-fit">
+                            <h3 class="font-serif mb-4">Order Summary</h3>
+                            <div class="space-y-4 mb-6">
+                                ${cart.map(item => `
+                                    <div class="flex justify-between items-center text-sm">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-12 h-16 bg-white dark:bg-gray-800"><img src="${item.image}" class="w-full h-full object-cover"></div>
+                                            <span>${item.title} (x${item.quantity})</span>
+                                        </div>
+                                        <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="border-t theme-border pt-4 flex justify-between font-bold">
+                                <span>Total</span>
+                                <span>$${total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+
+            content.innerHTML = html;
+            lucide.createIcons();
+        };
+
+        function productCardHTML(p) {
+            return `
+            <div class="group cursor-pointer flex flex-col" onclick="window.navigate('pdp', '${p.id}')">
+                <div class="w-full aspect-[4/5] theme-bg-accent overflow-hidden relative mb-4">
+                    <img src="${p.image}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy"/>
+                </div>
+                <div class="flex flex-col flex-grow text-center">
+                    <h3 class="font-medium text-sm tracking-wide mb-1">${p.title}</h3>
+                    <span class="font-medium text-sm opacity-80">$${parseFloat(p.price).toFixed(2)}</span>
+                </div>
+            </div>`;
+        }
+
+        window.processCheckout = async () => {
+            const name = document.getElementById('c-name').value;
+            const email = document.getElementById('c-email').value;
+            const address = document.getElementById('c-address').value;
+            const cart = window.storeData.cart;
+            const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
+
+            if(!name || !email || !address) {
+                window.customModal('alert', "Please fill all details.");
+                return;
+            }
+
+            const order = {
+                customer: { name, email, address },
+                items: cart,
+                total: total,
+                date: new Date().toISOString(),
+                status: 'New'
+            };
+
+            document.getElementById('loader-overlay').style.display = 'flex';
+            document.getElementById('loader-overlay').style.opacity = '1';
+
+            try {
+                await push(ref(db, 'orders'), order);
+                window.storeData.cart = [];
+                updateCartBadge();
+                window.customModal('alert', "Order Placed Successfully!");
+                window.navigate('home');
+            } catch(e) {
+                console.error(e);
+                window.customModal('alert', "Error placing order.");
+            } finally {
+                document.getElementById('loader-overlay').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
+            }
+        };
+
+
+        // --- ADMIN LOGIC ---
+        window.promptAdminLogin = () => {
+            window.customModal('prompt', "Enter Admin Password:", (pwd) => {
+                if(pwd === "admin123") {
+                    document.getElementById('store-layout').style.display = 'none';
+                    document.getElementById('admin-layout').style.display = 'flex';
+                    window.navigateAdmin('dashboard');
+                } else if (pwd !== null) {
+                    window.customModal('alert', "Incorrect password!");
+                }
+            });
+        };
+
+        window.logoutAdmin = () => {
+            document.getElementById('admin-layout').style.display = 'none';
+            document.getElementById('store-layout').style.display = 'flex';
+            window.navigate('home');
+        };
+
+        window.navigateAdmin = (view) => {
+            window.storeData.adminView = view;
+            window.renderAdmin();
+        };
+
+        window.renderAdmin = () => {
+            const content = document.getElementById('admin-content');
+            const view = window.storeData.adminView;
+            
+            if (view === 'dashboard') {
+                const orders = Object.entries(window.storeData.orders).reverse();
+                let revenue = 0;
+                orders.forEach(([id, o]) => revenue += o.total);
+
+                content.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
+                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Total Revenue</p>
+                            <h2 class="text-3xl font-serif">$${revenue.toFixed(2)}</h2>
+                        </div>
+                        <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
+                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Total Orders</p>
+                            <h2 class="text-3xl font-serif">${orders.length}</h2>
+                        </div>
+                        <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
+                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Products</p>
+                            <h2 class="text-3xl font-serif">${Object.keys(window.storeData.products).length}</h2>
+                        </div>
+                    </div>
+                    <h3 class="text-xl font-serif mb-4">Recent Orders</h3>
+                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b border-gray-200 uppercase text-xs tracking-wider text-gray-500">
+                                <tr><th class="p-4">Order ID</th><th class="p-4">Customer</th><th class="p-4">Date</th><th class="p-4">Total</th></tr>
+                            </thead>
+                            <tbody>
+                                ${orders.map(([id, o]) => `
+                                    <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                                        <td class="p-4 font-medium">${id.substring(1,8).toUpperCase()}</td>
+                                        <td class="p-4">${o.customer.name} <br><span class="text-xs text-gray-400">${o.customer.email}</span></td>
+                                        <td class="p-4">${new Date(o.date).toLocaleDateString()}</td>
+                                        <td class="p-4 font-medium">$${parseFloat(o.total).toFixed(2)}</td>
+                                    </tr>
+                                `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } 
+            else if (view === 'products') {
+                const products = Object.entries(window.storeData.products);
+                content.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-serif">Manage Products</h2>
+                        <button onclick="document.getElementById('add-prod-modal').classList.remove('hidden')" class="bg-black text-white px-4 py-2 text-sm uppercase tracking-widest rounded-md hover:bg-gray-800">Add New Product</button>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                        ${products.map(([id, p]) => `
+                            <div class="bg-white border border-gray-200 rounded-lg p-3 text-center relative group">
+                                <img src="${p.image}" class="w-full aspect-[4/5] object-cover rounded mb-2">
+                                <h4 class="text-sm font-medium truncate">${p.title}</h4>
+                                <p class="text-xs text-gray-500">$${p.price}</p>
+                                <button onclick="window.deleteProduct('${id}')" class="absolute top-2 right-2 bg-red-500 text-white p-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity shadow-md"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Add Product Modal -->
+                    <div id="add-prod-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+                        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                            <h3 class="text-xl font-serif mb-4">Add Product</h3>
+                            <div class="space-y-4">
+                                <div><label class="text-xs font-bold text-gray-500 uppercase">Title</label><input type="text" id="ap-title" class="w-full p-2 border rounded mt-1"></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase">Price ($)</label><input type="number" id="ap-price" class="w-full p-2 border rounded mt-1"></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase">Description</label><textarea id="ap-desc" class="w-full p-2 border rounded mt-1"></textarea></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase">Upload Image</label><input type="file" id="ap-image" accept="image/*" class="w-full p-2 border rounded mt-1 text-sm"></div>
+                            </div>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button onclick="document.getElementById('add-prod-modal').classList.add('hidden')" class="px-4 py-2 text-sm text-gray-500">Cancel</button>
+                                <button onclick="window.saveProduct()" id="btn-save-prod" class="bg-black text-white px-4 py-2 text-sm rounded">Save Product</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            else if (view === 'settings') {
+                const s = window.storeData.settings;
+                content.innerHTML = `
+                    <h2 class="text-2xl font-serif mb-6">Store Settings</h2>
+                    <div class="bg-white border border-gray-200 rounded-lg p-6 max-w-lg space-y-6">
+                        <div>
+                            <label class="text-xs font-bold text-gray-500 uppercase block mb-2">Store Name</label>
+                            <input type="text" id="set-name" value="${s.storeName}" class="w-full p-3 border rounded focus:ring-1 focus:ring-black outline-none">
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-gray-500 uppercase block mb-2">Theme</label>
+                            <select id="set-theme" class="w-full p-3 border rounded focus:ring-1 focus:ring-black outline-none bg-white">
+                                <option value="light" ${s.theme==='light'?'selected':''}>Light Minimalist</option>
+                                <option value="dark" ${s.theme==='dark'?'selected':''}>Dark Luxury</option>
+                            </select>
+                        </div>
+                        <button onclick="window.saveSettings()" class="bg-black text-white px-6 py-3 text-sm uppercase tracking-widest rounded hover:bg-gray-800 w-full">Save Changes</button>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        };
+
+        window.saveProduct = async () => {
+            const title = document.getElementById('ap-title').value;
+            const price = document.getElementById('ap-price').value;
+            const desc = document.getElementById('ap-desc').value;
+            const fileInput = document.getElementById('ap-image');
+            const btn = document.getElementById('btn-save-prod');
+
+            if(!title || !price || !fileInput.files[0]) {
+                window.customModal('alert', "Title, Price, and Image are required!"); return;
+            }
+
+            btn.innerText = "Uploading...";
+            btn.disabled = true;
+
+            try {
+                const file = fileInput.files[0];
+                const sRef = storageRef(storage, 'products/' + Date.now() + '_' + file.name);
+                await uploadBytes(sRef, file);
+                const imageUrl = await getDownloadURL(sRef);
+
+                const newProd = { title, price: Number(price), description: desc, image: imageUrl };
+                await push(ref(db, 'products'), newProd);
+                
+                document.getElementById('add-prod-modal').classList.add('hidden');
+                window.customModal('alert', "Product Added!");
+            } catch(e) {
+                console.error(e);
+                window.customModal('alert', "Upload failed. Make sure Firebase Storage rules allow writing.");
+            } finally {
+                btn.innerText = "Save Product";
+                btn.disabled = false;
+            }
+        };
+
+        window.deleteProduct = async (id) => {
+            window.customModal('confirm', "Are you sure you want to delete this product?", async (confirmed) => {
+                if(confirmed) {
+                    try {
+                        await remove(ref(db, `products/${id}`));
+                    } catch(e) { console.error(e); window.customModal('alert', "Failed to delete."); }
+                }
+            });
+        };
+
+        window.saveSettings = async () => {
+            const name = document.getElementById('set-name').value;
+            const theme = document.getElementById('set-theme').value;
+            try {
+                await set(ref(db, 'settings'), { storeName: name, theme: theme });
+                window.customModal('alert', "Settings Saved!");
+            } catch(e) { console.error(e); window.customModal('alert', "Failed to save."); }
+        };
+
+        // --- SEED INITIAL DATA ---
+        function seedInitialData() {
+            const mock = [
+                { title: 'The Minimalist Oversized Trench', price: 245, description: 'Crafted from water-resistant organic cotton gabardine. Essential transitional piece.', image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800' },
+                { title: 'Ribbed Knit Midi Dress', price: 135, description: 'Figure-hugging ribbed knit dress made from a sustainable viscose blend.', image: 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&q=80&w=800' },
+                { title: 'Leather Crossbody Bag', price: 195, description: 'Minimalist crossbody bag crafted from full-grain Italian leather.', image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=80&w=800' },
+                { title: 'Matte Ceramic Vase', price: 65, description: 'Hand-thrown ceramic vase with a textured matte finish.', image: 'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&q=80&w=800' }
+            ];
+            mock.forEach(m => push(ref(db, 'products'), m));
+            set(ref(db, 'settings'), window.storeData.settings);
+        }
+
+    </script>
+</body>
+</html>
