@@ -163,11 +163,13 @@
     <div id="admin-layout" class="w-full min-h-screen bg-gray-50 text-gray-900 hidden flex-col">
         <header class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-30 shadow-sm">
             <h1 class="text-xl font-serif font-bold tracking-widest">STORE ADMIN</h1>
-            <div class="flex gap-4">
+            <div class="flex gap-4 items-center">
+                <span id="admin-user-email" class="text-xs text-gray-400 mr-4 hidden md:block"></span>
                 <button onclick="window.navigateAdmin('dashboard')" class="text-sm font-medium hover:text-gray-500">Dashboard</button>
+                <button onclick="window.navigateAdmin('orders')" class="text-sm font-medium hover:text-gray-500">Orders</button>
                 <button onclick="window.navigateAdmin('products')" class="text-sm font-medium hover:text-gray-500">Products</button>
                 <button onclick="window.navigateAdmin('settings')" class="text-sm font-medium hover:text-gray-500">Settings</button>
-                <button onclick="window.logoutAdmin()" class="text-sm font-medium text-red-600 hover:text-red-800 ml-4 border-l pl-4">Exit Admin</button>
+                <button onclick="window.logoutAdmin()" class="text-sm font-medium text-red-600 hover:text-red-800 ml-4 border-l pl-4">Sign Out</button>
             </div>
         </header>
         <main id="admin-content" class="flex-1 p-6 max-w-6xl mx-auto w-full"></main>
@@ -189,6 +191,7 @@
     <!-- Firebase SDK Setup -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getDatabase, ref, set, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
         import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
@@ -204,8 +207,12 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
         const db = getDatabase(app);
         const storage = getStorage(app);
+
+        const ADMIN_EMAIL = "discountbuddyshubham@gmail.com";
 
         // Global State
         window.storeData = {
@@ -270,6 +277,15 @@
         };
 
         // --- FIREBASE LISTENERS ---
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email === ADMIN_EMAIL) {
+                document.getElementById('store-layout').style.display = 'none';
+                document.getElementById('admin-layout').style.display = 'flex';
+                document.getElementById('admin-user-email').innerText = user.email;
+                window.navigateAdmin(window.storeData.adminView || 'dashboard');
+            }
+        });
+
         onValue(ref(db, 'settings'), (snapshot) => {
             if (snapshot.exists()) {
                 window.storeData.settings = { ...window.storeData.settings, ...snapshot.val() };
@@ -588,19 +604,36 @@
 
 
         // --- ADMIN LOGIC ---
-        window.promptAdminLogin = () => {
-            window.customModal('prompt', "Enter Admin Password:", (pwd) => {
-                if(pwd === "admin123") {
+        window.promptAdminLogin = async () => {
+            try {
+                document.getElementById('loader-overlay').style.display = 'flex';
+                document.getElementById('loader-overlay').style.opacity = '1';
+                
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                
+                if (user.email === ADMIN_EMAIL) {
                     document.getElementById('store-layout').style.display = 'none';
                     document.getElementById('admin-layout').style.display = 'flex';
+                    document.getElementById('admin-user-email').innerText = user.email;
                     window.navigateAdmin('dashboard');
-                } else if (pwd !== null) {
-                    window.customModal('alert', "Incorrect password!");
+                } else {
+                    await signOut(auth);
+                    window.customModal('alert', "Unauthorized: Access denied. You are not the store admin.");
                 }
-            });
+            } catch (error) {
+                console.error("Login failed", error);
+                if(error.code !== 'auth/popup-closed-by-user') {
+                    window.customModal('alert', "Google Login failed: " + error.message);
+                }
+            } finally {
+                document.getElementById('loader-overlay').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
+            }
         };
 
-        window.logoutAdmin = () => {
+        window.logoutAdmin = async () => {
+            await signOut(auth);
             document.getElementById('admin-layout').style.display = 'none';
             document.getElementById('store-layout').style.display = 'flex';
             window.navigate('home');
@@ -616,7 +649,7 @@
             const view = window.storeData.adminView;
             
             if (view === 'dashboard') {
-                const orders = Object.entries(window.storeData.orders).reverse();
+                const orders = Object.entries(window.storeData.orders || {}).reverse();
                 let revenue = 0;
                 orders.forEach(([id, o]) => revenue += o.total);
 
@@ -632,26 +665,70 @@
                         </div>
                         <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
                             <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Products</p>
-                            <h2 class="text-3xl font-serif">${Object.keys(window.storeData.products).length}</h2>
+                            <h2 class="text-3xl font-serif">${Object.keys(window.storeData.products || {}).length}</h2>
                         </div>
                     </div>
-                    <h3 class="text-xl font-serif mb-4">Recent Orders</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-serif">Recent Orders</h3>
+                        <button onclick="window.navigateAdmin('orders')" class="text-sm text-blue-600 hover:underline">View All Orders</button>
+                    </div>
                     <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-gray-50 border-b border-gray-200 uppercase text-xs tracking-wider text-gray-500">
-                                <tr><th class="p-4">Order ID</th><th class="p-4">Customer</th><th class="p-4">Date</th><th class="p-4">Total</th></tr>
+                                <tr><th class="p-4">Order ID</th><th class="p-4">Customer</th><th class="p-4">Date</th><th class="p-4">Status</th><th class="p-4">Total</th></tr>
                             </thead>
                             <tbody>
-                                ${orders.map(([id, o]) => `
+                                ${orders.slice(0, 5).map(([id, o]) => `
                                     <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50">
                                         <td class="p-4 font-medium">${id.substring(1,8).toUpperCase()}</td>
-                                        <td class="p-4">${o.customer.name} <br><span class="text-xs text-gray-400">${o.customer.email}</span></td>
+                                        <td class="p-4">${o.customer.name}</td>
                                         <td class="p-4">${new Date(o.date).toLocaleDateString()}</td>
+                                        <td class="p-4"><span class="px-2 py-1 bg-gray-100 rounded text-xs">${o.status || 'New'}</span></td>
                                         <td class="p-4 font-medium">$${parseFloat(o.total).toFixed(2)}</td>
                                     </tr>
-                                `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
+                                `).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
                             </tbody>
                         </table>
+                    </div>
+                `;
+            }
+            else if (view === 'orders') {
+                const orders = Object.entries(window.storeData.orders || {}).reverse();
+                content.innerHTML = `
+                    <h2 class="text-2xl font-serif mb-6">Manage Orders</h2>
+                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm whitespace-nowrap">
+                                <thead class="bg-gray-50 border-b border-gray-200 uppercase text-xs tracking-wider text-gray-500">
+                                    <tr><th class="p-4">Order ID</th><th class="p-4">Customer Details</th><th class="p-4">Items</th><th class="p-4">Total</th><th class="p-4">Status Action</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${orders.map(([id, o]) => `
+                                        <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50">
+                                            <td class="p-4 font-medium align-top">${id.substring(1,8).toUpperCase()}</td>
+                                            <td class="p-4 align-top">
+                                                <div class="font-medium">${o.customer.name}</div>
+                                                <div class="text-xs text-gray-500">${o.customer.email}</div>
+                                                <div class="text-xs text-gray-500 mt-1 max-w-[200px] truncate" title="${o.customer.address}">${o.customer.address}</div>
+                                            </td>
+                                            <td class="p-4 align-top text-xs">
+                                                ${o.items.map(i => `<div>${i.quantity}x ${i.title}</div>`).join('')}
+                                            </td>
+                                            <td class="p-4 font-medium align-top">$${parseFloat(o.total).toFixed(2)}</td>
+                                            <td class="p-4 align-top">
+                                                <select onchange="window.updateOrderStatus('${id}', this.value)" class="p-2 border border-gray-300 rounded text-xs focus:ring-1 outline-none cursor-pointer ${o.status === 'Delivered' ? 'bg-green-50 text-green-700 font-bold' : 'bg-white'}">
+                                                    <option value="New" ${o.status === 'New' ? 'selected' : ''}>New</option>
+                                                    <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                                                    <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
+                                                    <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                                                    <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    `).join('') || '<tr><td colspan="5" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 `;
             } 
@@ -712,6 +789,16 @@
                 `;
             }
             lucide.createIcons();
+        };
+
+        window.updateOrderStatus = async (orderId, newStatus) => {
+            try {
+                await update(ref(db, `orders/${orderId}`), { status: newStatus });
+                window.customModal('alert', "Order status updated to " + newStatus);
+            } catch(e) {
+                console.error(e);
+                window.customModal('alert', "Failed to update order status.");
+            }
         };
 
         window.saveProduct = async () => {
