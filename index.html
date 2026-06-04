@@ -78,7 +78,7 @@
     <!-- OVERLAYS -->
     <div id="loader-overlay" class="fixed inset-0 bg-white/80 z-[100] flex flex-col items-center justify-center transition-opacity duration-300">
         <div class="loader mb-4 border-t-black"></div>
-        <p class="text-sm font-medium tracking-widest uppercase text-black">Loading Store...</p>
+        <p class="text-sm font-medium tracking-widest uppercase text-black">Loading...</p>
     </div>
 
     <!-- MAIN STORE LAYOUT -->
@@ -92,7 +92,7 @@
             <div class="max-w-[1600px] mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
                 
                 <div class="flex-1 flex items-center">
-                    <button class="lg:hidden p-2 -ml-2" onclick="window.toggleMenu(true)">
+                    <button class="lg:hidden p-2 -ml-2 hover:opacity-50" onclick="window.toggleMenu(true)">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                     <nav class="hidden lg:flex items-center gap-8">
@@ -105,13 +105,9 @@
                 </div>
 
                 <div class="flex-1 flex items-center justify-end gap-3 sm:gap-5">
-                    <button class="hidden sm:block p-2 hover:opacity-50 transition-colors"><i data-lucide="search" class="w-5 h-5"></i></button>
-                    
-                    <!-- USER PROFILE ICON -->
-                    <button class="p-2 hover:opacity-50 transition-colors" onclick="window.handleUserAuth()">
+                    <button class="p-2 hover:opacity-50 transition-colors" onclick="window.handleUserClick()">
                         <i data-lucide="user" class="w-5 h-5"></i>
                     </button>
-                    
                     <button class="relative p-2 hover:opacity-50 transition-colors flex items-center" onclick="window.toggleCart(true)">
                         <i data-lucide="shopping-bag" class="w-5 h-5"></i>
                         <span id="cart-count-badge" class="absolute bottom-1 right-1 w-4 h-4 bg-black text-white text-[10px] font-bold rounded-full flex items-center justify-center hidden">0</span>
@@ -119,6 +115,20 @@
                 </div>
             </div>
         </header>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleMenu(false)"></div>
+        <div id="mobile-menu-drawer" class="fixed top-0 left-0 h-full w-[80%] sm:w-[300px] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full" style="background-color: var(--bg-color);">
+            <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
+                <span class="font-serif tracking-widest font-bold uppercase text-lg">Menu</span>
+                <button onclick="window.toggleMenu(false)" class="opacity-50 hover:opacity-100 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="flex flex-col p-6 space-y-6">
+                <button onclick="window.navigate('home'); window.toggleMenu(false);" class="text-left text-lg uppercase tracking-widest hover:opacity-50">Home</button>
+                <button onclick="window.navigate('plp'); window.toggleMenu(false);" class="text-left text-lg uppercase tracking-widest hover:opacity-50">Shop All</button>
+                <button onclick="window.handleUserClick(); window.toggleMenu(false);" class="text-left text-lg uppercase tracking-widest hover:opacity-50">My Account</button>
+            </div>
+        </div>
 
         <!-- Dynamic Store Content -->
         <main id="store-content" class="flex-1 relative z-10 animate-in fade-in duration-500"></main>
@@ -129,19 +139,6 @@
                 <p>&copy; <span id="footer-year">2026</span> <span id="footer-store-name">VOGUE</span>. All rights reserved.</p>
             </div>
         </footer>
-
-        <!-- Mobile Menu Drawer -->
-        <div id="menu-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleMenu(false)"></div>
-        <div id="menu-drawer" class="fixed top-0 left-0 h-full w-[85%] max-w-sm z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full" style="background-color: var(--bg-color);">
-            <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
-                <span class="text-xl font-serif tracking-widest font-bold uppercase" id="menu-logo">VOGUE</span>
-                <button onclick="window.toggleMenu(false)" class="opacity-50 hover:opacity-100 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
-            </div>
-            <div class="p-6 flex flex-col gap-6 text-left">
-                <button onclick="window.navigate('home'); window.toggleMenu(false);" class="text-left text-xl font-light tracking-wide uppercase">Home</button>
-                <button onclick="window.navigate('plp'); window.toggleMenu(false);" class="text-left text-xl font-light tracking-wide uppercase">Shop All</button>
-            </div>
-        </div>
 
         <!-- Cart Drawer -->
         <div id="cart-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleCart(false)"></div>
@@ -166,14 +163,14 @@
 
     <!-- ADMIN LAYOUT -->
     <div id="admin-layout" class="w-full min-h-screen bg-gray-50 text-gray-900 hidden flex-col">
-        <header class="bg-white border-b border-gray-200 px-6 py-4 flex flex-wrap justify-between items-center sticky top-0 z-30 shadow-sm gap-4">
-            <h1 class="text-xl font-serif font-bold tracking-widest">STORE ADMIN</h1>
-            <div class="flex flex-wrap gap-4 items-center">
-                <span id="admin-user-email" class="text-xs text-gray-400 mr-2 hidden md:block"></span>
-                <button onclick="window.navigateAdmin('dashboard')" class="text-sm font-medium hover:text-gray-500">Dashboard & Orders</button>
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-30 shadow-sm overflow-x-auto">
+            <h1 class="text-xl font-serif font-bold tracking-widest mr-8">STORE ADMIN</h1>
+            <div class="flex gap-4 min-w-max">
+                <button onclick="window.navigateAdmin('dashboard')" class="text-sm font-medium hover:text-gray-500">Dashboard</button>
+                <button onclick="window.navigateAdmin('orders')" class="text-sm font-medium hover:text-gray-500">Orders</button>
                 <button onclick="window.navigateAdmin('products')" class="text-sm font-medium hover:text-gray-500">Products</button>
                 <button onclick="window.navigateAdmin('settings')" class="text-sm font-medium hover:text-gray-500">Settings</button>
-                <button onclick="window.goToStore()" class="text-sm font-medium text-blue-600 hover:text-blue-800 ml-2 border-l border-gray-300 pl-4">Back to Store</button>
+                <button onclick="window.exitAdminPanel()" class="text-sm font-medium text-red-600 hover:text-red-800 ml-4 border-l pl-4">Exit Admin</button>
             </div>
         </header>
         <main id="admin-content" class="flex-1 p-6 max-w-6xl mx-auto w-full"></main>
@@ -182,11 +179,9 @@
     <!-- Firebase SDK Setup -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
         import { getDatabase, ref, set, push, onValue, update, remove } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
-        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
-        // User's Firebase Configuration
         const firebaseConfig = {
             apiKey: "AIzaSyCs0kSAgMmTxhYeC4z0k55QOKdYTFHvBHs",
             authDomain: "studio-7023892107-1ea9a.firebaseapp.com",
@@ -198,14 +193,10 @@
         };
 
         const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
         const auth = getAuth(app);
         const provider = new GoogleAuthProvider();
-        const db = getDatabase(app);
-        const storage = getStorage(app);
 
-        const ADMIN_EMAIL = "discountbuddyshubham@gmail.com";
-
-        // Global State
         window.storeData = {
             products: {},
             orders: {},
@@ -214,71 +205,23 @@
             activeProduct: null,
             currentView: 'home',
             adminView: 'dashboard',
-            currentUser: null
+            user: null,
+            isAdmin: false
         };
 
-        // --- AUTH & USER LOGIC ---
+        const ADMIN_EMAIL = "discountbuddyshubham@gmail.com";
+
+        // Auth Listener
         onAuthStateChanged(auth, (user) => {
-            window.storeData.currentUser = user;
-            if (user) {
-                // Save basic user profile to db
-                set(ref(db, 'users/' + user.uid), {
-                    email: user.email,
-                    name: user.displayName || 'User',
-                    lastLogin: new Date().toISOString()
-                });
-                
-                if (window.storeData.currentView === 'profile') window.renderStore();
-            } else {
-                if(document.getElementById('admin-layout').style.display === 'flex') {
-                    window.goToStore();
-                }
-                if(window.storeData.currentView === 'profile') window.navigate('home');
+            window.storeData.user = user;
+            window.storeData.isAdmin = user && user.email === ADMIN_EMAIL;
+            
+            if (window.storeData.currentView === 'profile') {
+                window.renderStore();
             }
         });
 
-        window.handleUserAuth = async () => {
-            if (window.storeData.currentUser) {
-                window.navigate('profile');
-            } else {
-                try {
-                    document.getElementById('loader-overlay').style.display = 'flex';
-                    document.getElementById('loader-overlay').style.opacity = '1';
-                    await signInWithPopup(auth, provider);
-                    window.navigate('profile');
-                } catch (error) {
-                    console.error("Login failed", error);
-                    alert("Google Login failed: " + error.message);
-                } finally {
-                    document.getElementById('loader-overlay').style.opacity = '0';
-                    setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
-                }
-            }
-        };
-
-        window.logoutUser = async () => {
-            await signOut(auth);
-            window.goToStore();
-        };
-
-        window.goToAdmin = () => {
-            if(window.storeData.currentUser && window.storeData.currentUser.email === ADMIN_EMAIL) {
-                document.getElementById('store-layout').style.display = 'none';
-                document.getElementById('admin-layout').style.display = 'flex';
-                document.getElementById('admin-user-email').innerText = window.storeData.currentUser.email;
-                window.navigateAdmin('dashboard');
-            } else {
-                alert("Unauthorized! Only the store owner can access the admin panel.");
-            }
-        };
-
-        window.goToStore = () => {
-            document.getElementById('admin-layout').style.display = 'none';
-            document.getElementById('store-layout').style.display = 'flex';
-            window.navigate('home');
-        };
-
-        // --- FIREBASE DB LISTENERS ---
+        // DB Listeners
         onValue(ref(db, 'settings'), (snapshot) => {
             if (snapshot.exists()) {
                 window.storeData.settings = { ...window.storeData.settings, ...snapshot.val() };
@@ -292,8 +235,8 @@
             
             if (snapshot.exists()) {
                 window.storeData.products = snapshot.val();
-                if(window.storeData.currentView !== 'checkout' && window.storeData.currentView !== 'profile') window.renderStore();
-                if(document.getElementById('admin-layout').style.display === 'flex') window.renderAdmin();
+                if (window.storeData.currentView !== 'checkout') window.renderStore();
+                if (document.getElementById('admin-layout').style.display === 'flex') window.renderAdmin();
             } else {
                 seedInitialData();
             }
@@ -302,22 +245,19 @@
         onValue(ref(db, 'orders'), (snapshot) => {
             if (snapshot.exists()) {
                 window.storeData.orders = snapshot.val();
-                if(document.getElementById('admin-layout').style.display === 'flex') window.renderAdmin();
-                if(window.storeData.currentView === 'profile') window.renderStore();
+                if (document.getElementById('admin-layout').style.display === 'flex') window.renderAdmin();
+                if (window.storeData.currentView === 'profile') window.renderStore();
             }
         });
 
-        // --- STORE LOGIC ---
+        // Store Logic
         function applySettings() {
             const { storeName, theme } = window.storeData.settings;
             document.getElementById('store-logo').innerText = storeName;
             document.getElementById('footer-store-name').innerText = storeName;
-            if(document.getElementById('menu-logo')) {
-                document.getElementById('menu-logo').innerText = storeName;
-            }
             document.title = storeName;
             
-            if(theme === 'dark') {
+            if (theme === 'dark') {
                 document.body.classList.add('dark-theme');
                 document.getElementById('cart-count-badge').classList.replace('bg-black', 'bg-white');
                 document.getElementById('cart-count-badge').classList.replace('text-white', 'text-black');
@@ -328,17 +268,10 @@
             }
         }
 
-        window.navigate = (view, productId = null) => {
-            window.storeData.currentView = view;
-            if (productId) window.storeData.activeProduct = window.storeData.products[productId];
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            window.renderStore();
-        };
-
         window.toggleMenu = (show) => {
-            const drawer = document.getElementById('menu-drawer');
-            const backdrop = document.getElementById('menu-backdrop');
-            if(show) {
+            const drawer = document.getElementById('mobile-menu-drawer');
+            const backdrop = document.getElementById('mobile-menu-backdrop');
+            if (show) {
                 backdrop.classList.remove('opacity-0', 'pointer-events-none');
                 drawer.classList.remove('-translate-x-full');
             } else {
@@ -347,10 +280,17 @@
             }
         };
 
+        window.navigate = (view, productId = null) => {
+            window.storeData.currentView = view;
+            if (productId) window.storeData.activeProduct = window.storeData.products[productId];
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.renderStore();
+        };
+
         window.toggleCart = (show) => {
             const drawer = document.getElementById('cart-drawer');
             const backdrop = document.getElementById('cart-backdrop');
-            if(show) {
+            if (show) {
                 backdrop.classList.remove('opacity-0', 'pointer-events-none');
                 drawer.classList.remove('translate-x-full');
                 window.renderCart();
@@ -363,7 +303,7 @@
         window.addToCart = (productId, quantity = 1) => {
             const product = window.storeData.products[productId];
             const existing = window.storeData.cart.find(item => item.id === productId);
-            if(existing) {
+            if (existing) {
                 existing.quantity += quantity;
             } else {
                 window.storeData.cart.push({ id: productId, ...product, quantity });
@@ -374,7 +314,7 @@
 
         window.updateCartQty = (index, delta) => {
             window.storeData.cart[index].quantity += delta;
-            if(window.storeData.cart[index].quantity <= 0) window.storeData.cart.splice(index, 1);
+            if (window.storeData.cart[index].quantity <= 0) window.storeData.cart.splice(index, 1);
             updateCartBadge();
             window.renderCart();
         };
@@ -382,7 +322,7 @@
         function updateCartBadge() {
             const count = window.storeData.cart.reduce((sum, item) => sum + item.quantity, 0);
             const badge = document.getElementById('cart-count-badge');
-            if(count > 0) {
+            if (count > 0) {
                 badge.innerText = count;
                 badge.classList.remove('hidden');
             } else {
@@ -395,7 +335,7 @@
             const footer = document.getElementById('cart-footer');
             const cart = window.storeData.cart;
 
-            if(cart.length === 0) {
+            if (cart.length === 0) {
                 container.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center space-y-6">
                         <i data-lucide="shopping-bag" class="w-12 h-12 opacity-20"></i>
@@ -438,7 +378,7 @@
             const content = document.getElementById('store-content');
             const view = window.storeData.currentView;
             const products = Object.entries(window.storeData.products).map(([id, data]) => ({id, ...data}));
-            const user = window.storeData.currentUser;
+            const user = window.storeData.user;
 
             let html = '';
 
@@ -477,64 +417,65 @@
             }
             else if (view === 'pdp') {
                 const p = window.storeData.activeProduct;
-                const related = products.filter(item => item.id !== p.id).slice(0, 4);
+                const related = products.filter(prod => prod.id !== p.id).slice(0, 4);
                 html = `
                     <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 text-[10px] uppercase tracking-widest opacity-50">
                         <span class="cursor-pointer hover:opacity-100" onclick="window.navigate('home')">Home</span> / 
                         <span class="cursor-pointer hover:opacity-100" onclick="window.navigate('plp')">Shop</span> / 
                         <span>${p.title}</span>
                     </div>
-                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 flex flex-col md:flex-row gap-8 lg:gap-16 pb-12">
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 flex flex-col md:flex-row gap-8 lg:gap-16 pb-24 border-b theme-border">
                         <div class="w-full md:w-3/5 lg:w-2/3">
                             <div class="w-full aspect-[4/5] bg-gray-50 dark:bg-gray-800">
                                 <img src="${p.image}" class="w-full h-full object-cover" />
                             </div>
                         </div>
                         <div class="w-full md:w-2/5 lg:w-1/3">
-                            <div class="sticky top-28">
+                            <div class="sticky top-28 space-y-8">
                                 <div>
-                                    <p class="text-[10px] uppercase tracking-widest opacity-60 mb-2">VOGUE STUDIO</p>
+                                    <p class="text-[10px] uppercase tracking-widest opacity-60 mb-2">${window.storeData.settings.storeName} EXCLUSIVE</p>
                                     <h1 class="text-2xl sm:text-3xl font-serif mb-4">${p.title}</h1>
                                     <span class="text-xl font-medium">$${parseFloat(p.price).toFixed(2)}</span>
                                 </div>
-                                <div class="pt-6 border-t theme-border mt-6">
+                                <div class="pt-6 border-t theme-border">
                                     <p class="text-sm opacity-80 leading-relaxed font-light">${p.description}</p>
                                 </div>
-                                <button onclick="window.addToCart('${window.storeData.activeProduct.id}')" class="w-full mt-8 py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">
+                                <button onclick="window.addToCart('${p.id}')" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">
                                     Add to Bag
                                 </button>
                                 
-                                <!-- Detailed Accordions -->
-                                <div class="mt-8 border-t theme-border pt-4">
-                                    <div class="mb-4 border-b theme-border pb-4 group">
-                                        <div class="font-bold cursor-pointer outline-none flex justify-between items-center" onclick="this.nextElementSibling.classList.toggle('hidden');">
-                                            Product Details <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                <div class="space-y-4 pt-8">
+                                    <details class="group border-t theme-border pt-4">
+                                        <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-sm uppercase tracking-wide">
+                                            <span>Product Details</span>
+                                            <span class="transition group-open:rotate-180">
+                                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                            </span>
+                                        </summary>
+                                        <div class="text-sm opacity-70 mt-3 font-light leading-relaxed">
+                                            Premium quality materials. Designed for longevity and everyday comfort. Imported.
                                         </div>
-                                        <div class="hidden text-sm opacity-80 mt-3 space-y-2 font-light">
-                                            <p>• 100% Authentic Premium Quality.</p>
-                                            <p>• Designed for the modern lifestyle, ensuring extreme comfort and longevity.</p>
-                                            <p>• Care: Machine wash cold, dry flat.</p>
+                                    </details>
+                                    <details class="group border-t theme-border pt-4">
+                                        <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-sm uppercase tracking-wide">
+                                            <span>Shipping & Returns</span>
+                                            <span class="transition group-open:rotate-180">
+                                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                            </span>
+                                        </summary>
+                                        <div class="text-sm opacity-70 mt-3 font-light leading-relaxed">
+                                            Free standard shipping on orders over $150. Returns accepted within 30 days of purchase.
                                         </div>
-                                    </div>
-                                    <div class="mb-4 border-b theme-border pb-4 group">
-                                        <div class="font-bold cursor-pointer outline-none flex justify-between items-center" onclick="this.nextElementSibling.classList.toggle('hidden');">
-                                            Shipping & Returns <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                        </div>
-                                        <div class="hidden text-sm opacity-80 mt-3 space-y-2 font-light">
-                                            <p>• Free standard shipping on all orders above $150.</p>
-                                            <p>• Delivery within 3-5 business days.</p>
-                                            <p>• Easy 30-Day Returns available from your profile.</p>
-                                        </div>
-                                    </div>
+                                    </details>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <!-- Related Products -->
-                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-16 border-t theme-border">
-                        <h3 class="text-xl font-serif mb-8 text-center">You May Also Like</h3>
+                    
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-16">
+                        <h2 class="text-2xl font-serif tracking-wide mb-8 text-center">You May Also Like</h2>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
-                            ${related.map(p => productCardHTML(p)).join('')}
+                            ${related.map(r => productCardHTML(r)).join('')}
                         </div>
                     </div>`;
             }
@@ -542,120 +483,166 @@
                 const cart = window.storeData.cart;
                 const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
                 html = `
-                    <div class="max-w-[1000px] mx-auto py-12 px-4 flex flex-col md:flex-row gap-12">
-                        <div class="w-full md:w-1/2 space-y-6">
-                            <h2 class="text-2xl font-serif border-b theme-border pb-4">Checkout</h2>
-                            <p class="text-xs font-bold uppercase opacity-50 mb-2">Contact Details</p>
-                            <input type="text" id="c-name" placeholder="Full Name" value="${user ? user.displayName : ''}" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                            <input type="email" id="c-email" placeholder="Email" value="${user ? user.email : ''}" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                            
-                            <p class="text-xs font-bold uppercase opacity-50 mb-2 mt-6">Complete Delivery Address</p>
-                            <textarea id="c-address" placeholder="Street Address / House No." class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white h-20"></textarea>
-                            <div class="grid grid-cols-2 gap-4">
-                                <input type="text" id="c-district" placeholder="District / City" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                                <input type="text" id="c-state" placeholder="State" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                            </div>
-                            <input type="number" id="c-pincode" placeholder="Pincode" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                            
-                            <p class="text-xs font-bold uppercase opacity-50 mb-2 mt-6">Payment Method</p>
-                            <div class="border theme-border rounded-md overflow-hidden">
-                                <label class="flex items-center gap-3 p-4 border-b theme-border cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                                    <input type="radio" name="paymentMode" value="COD" checked class="w-4 h-4 accent-black">
-                                    <span class="font-medium text-sm">Cash on Delivery (COD)</span>
-                                </label>
-                                <label class="flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors">
-                                    <input type="radio" name="paymentMode" value="UPI" class="w-4 h-4 accent-black">
-                                    <div class="flex flex-col">
-                                        <span class="font-medium text-sm">UPI Payment</span>
-                                        <span class="text-xs opacity-60">Currently unavailable, Mock mode.</span>
+                    <div class="max-w-[1200px] mx-auto py-12 px-4 flex flex-col md:flex-row gap-12">
+                        <div class="w-full md:w-3/5 space-y-8">
+                            <div>
+                                <h2 class="text-2xl font-serif pb-4">Contact & Delivery</h2>
+                                <div class="space-y-4 mt-4">
+                                    <input type="text" id="c-name" placeholder="Full Name" value="${user ? user.displayName : ''}" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                    <input type="email" id="c-email" placeholder="Email" value="${user ? user.email : ''}" ${user ? 'readonly' : ''} class="w-full p-3 border theme-border ${user ? 'bg-gray-100 dark:bg-gray-800' : 'bg-transparent'} outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                    
+                                    <input type="text" id="c-address" placeholder="Street Address / Locality" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                    
+                                    <div class="grid grid-cols-2 gap-4">
+                                        <input type="text" id="c-district" placeholder="City / District" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                        <input type="text" id="c-state" placeholder="State" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
                                     </div>
-                                </label>
+                                    <input type="text" id="c-pincode" placeholder="PIN Code" class="w-full md:w-1/2 p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                </div>
                             </div>
 
-                            <button onclick="window.processCheckout()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black mt-6">
+                            <div>
+                                <h2 class="text-2xl font-serif pb-4">Payment Method</h2>
+                                <div class="space-y-3 mt-4">
+                                    <label class="flex items-center gap-3 p-4 border theme-border rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                                        <input type="radio" name="payment" value="COD" checked class="w-4 h-4 text-black focus:ring-black accent-black">
+                                        <span class="font-medium tracking-wide">Cash on Delivery (COD)</span>
+                                    </label>
+                                    <label class="flex items-center gap-3 p-4 border theme-border rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                                        <input type="radio" name="payment" value="UPI" class="w-4 h-4 text-black focus:ring-black accent-black">
+                                        <span class="font-medium tracking-wide">UPI (Mock)</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button onclick="window.processCheckout()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black mt-6 font-medium">
                                 Place Order - $${total.toFixed(2)}
                             </button>
                         </div>
-                        <div class="w-full md:w-1/2 theme-bg-accent p-6 h-fit">
-                            <h3 class="font-serif mb-4">Order Summary</h3>
+
+                        <div class="w-full md:w-2/5 theme-bg-accent p-6 h-fit sticky top-28 rounded-sm">
+                            <h3 class="font-serif text-xl mb-6">Order Summary</h3>
                             <div class="space-y-4 mb-6">
                                 ${cart.map(item => `
                                     <div class="flex justify-between items-center text-sm">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-12 h-16 bg-white dark:bg-gray-800"><img src="${item.image}" class="w-full h-full object-cover"></div>
-                                            <span>${item.title} (x${item.quantity})</span>
+                                        <div class="flex items-center gap-4">
+                                            <div class="w-16 h-20 bg-white dark:bg-gray-800 relative">
+                                                <img src="${item.image}" class="w-full h-full object-cover">
+                                                <span class="absolute -top-2 -right-2 w-5 h-5 bg-gray-500 text-white rounded-full flex items-center justify-center text-[10px]">${item.quantity}</span>
+                                            </div>
+                                            <span class="font-medium max-w-[150px] truncate">${item.title}</span>
                                         </div>
-                                        <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                                        <span class="font-medium">$${(item.price * item.quantity).toFixed(2)}</span>
                                     </div>
                                 `).join('')}
                             </div>
-                            <div class="border-t theme-border pt-4 flex justify-between font-bold">
-                                <span>Total</span>
-                                <span>$${total.toFixed(2)}</span>
+                            <div class="border-t theme-border pt-4 space-y-2 text-sm">
+                                <div class="flex justify-between opacity-70">
+                                    <span>Subtotal</span>
+                                    <span>$${total.toFixed(2)}</span>
+                                </div>
+                                <div class="flex justify-between opacity-70">
+                                    <span>Shipping</span>
+                                    <span>Free</span>
+                                </div>
+                                <div class="flex justify-between font-bold text-lg pt-2 border-t theme-border mt-2">
+                                    <span>Total</span>
+                                    <span>$${total.toFixed(2)}</span>
+                                </div>
                             </div>
                         </div>
                     </div>`;
             }
             else if (view === 'profile') {
-                const myOrders = Object.entries(window.storeData.orders).filter(([id, o]) => o.customer.uid === user.uid || o.customer.email === user.email).reverse();
-                const isAdmin = (user.email === ADMIN_EMAIL);
-                
-                html = `
-                    <div class="max-w-4xl mx-auto py-12 px-4">
-                        <div class="flex justify-between items-end mb-8 pb-4 border-b theme-border">
-                            <h2 class="text-3xl font-serif">My Account</h2>
-                            <button onclick="window.logoutUser()" class="text-sm text-red-600 hover:underline mb-1">Sign Out</button>
+                if (!user) {
+                    html = `
+                        <div class="max-w-md mx-auto py-24 px-4 text-center">
+                            <h2 class="text-3xl font-serif mb-6">Account Login</h2>
+                            <p class="opacity-60 text-sm mb-8">Sign in to track your orders, save products, and experience faster checkouts.</p>
+                            <button onclick="window.loginWithGoogle()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 flex items-center justify-center gap-3 dark:bg-white dark:text-black">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                                Continue with Google
+                            </button>
                         </div>
-                        
-                        <div class="mb-10 p-6 theme-bg-accent rounded-lg border theme-border flex justify-between items-center flex-wrap gap-4">
-                            <div>
-                                <p class="font-bold text-lg">${user.displayName || 'User'}</p>
-                                <p class="text-sm opacity-70">${user.email}</p>
-                            </div>
-                            ${isAdmin ? `<button onclick="window.goToAdmin()" class="bg-black text-white px-6 py-3 text-xs uppercase tracking-widest rounded hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">Open Admin Panel</button>` : ''}
-                        </div>
+                    `;
+                } else {
+                    const myOrders = Object.entries(window.storeData.orders)
+                                    .filter(([id, o]) => o.customer.email === user.email)
+                                    .reverse();
 
-                        <h3 class="text-xl font-serif mb-6">Order History & Tracking</h3>
-                        ${myOrders.length === 0 ? '<p class="opacity-60 text-sm tracking-wide">You haven\'t placed any orders yet.</p>' : `
-                            <div class="space-y-6">
-                                ${myOrders.map(([id, o]) => `
-                                    <div class="border theme-border rounded-lg p-6 bg-white dark:bg-gray-800 shadow-sm">
-                                        <div class="flex flex-wrap justify-between items-start mb-4 border-b theme-border pb-4 gap-4">
-                                            <div>
-                                                <p class="text-xs font-bold uppercase tracking-widest opacity-60 mb-1">Order #${id.substring(1, 10).toUpperCase()}</p>
-                                                <p class="text-sm opacity-80">${new Date(o.date).toLocaleString()}</p>
-                                                <p class="text-sm opacity-80 mt-1">Payment: <span class="font-bold">${o.paymentMode || 'COD'}</span></p>
-                                            </div>
-                                            <div class="text-right">
-                                                <span class="inline-block px-3 py-1 bg-gray-100 dark:bg-gray-700 rounded-full text-xs font-bold tracking-widest uppercase mb-2 ${o.status === 'Delivered' ? 'text-green-600' : ''}">${o.status || 'New'}</span>
-                                                <p class="text-lg font-bold">$${o.total.toFixed(2)}</p>
-                                            </div>
-                                        </div>
-                                        <div class="space-y-3">
-                                            ${o.items.map(item => `
-                                                <div class="flex items-center gap-4 text-sm">
-                                                    <img src="${item.image}" class="w-12 h-16 object-cover rounded border theme-border bg-gray-50">
+                    html = `
+                        <div class="max-w-[1200px] mx-auto py-12 px-4 flex flex-col md:flex-row gap-12">
+                            <div class="w-full md:w-1/4 space-y-6">
+                                <div class="text-center md:text-left">
+                                    <div class="w-20 h-20 bg-gray-200 rounded-full mx-auto md:mx-0 mb-4 overflow-hidden">
+                                        <img src="${user.photoURL || 'https://via.placeholder.com/150'}" class="w-full h-full object-cover">
+                                    </div>
+                                    <h2 class="text-xl font-serif">${user.displayName}</h2>
+                                    <p class="text-sm opacity-60">${user.email}</p>
+                                </div>
+                                <div class="flex flex-col space-y-2 pt-6 border-t theme-border">
+                                    <button class="text-left py-2 font-medium">Order History</button>
+                                    ${window.storeData.isAdmin ? `<button onclick="window.openAdminPanel()" class="text-left py-2 text-green-600 font-bold uppercase tracking-widest text-sm mt-4 border-t theme-border pt-4">Go to Admin Panel</button>` : ''}
+                                    <button onclick="window.logoutUser()" class="text-left py-2 text-red-500 font-medium">Sign Out</button>
+                                </div>
+                            </div>
+                            
+                            <div class="w-full md:w-3/4">
+                                <h2 class="text-2xl font-serif mb-8 border-b theme-border pb-4">My Orders & Tracking</h2>
+                                ${myOrders.length === 0 ? 
+                                    `<p class="opacity-60">You haven't placed any orders yet.</p>` 
+                                    : 
+                                    `<div class="space-y-6">
+                                        ${myOrders.map(([id, o]) => `
+                                            <div class="border theme-border rounded-lg p-6">
+                                                <div class="flex justify-between items-center mb-4 border-b theme-border pb-4">
                                                     <div>
-                                                        <p class="font-medium">${item.title}</p>
-                                                        <p class="opacity-60 text-xs mt-1">Qty: ${item.quantity} | $${item.price}</p>
+                                                        <p class="text-xs uppercase tracking-widest opacity-60">Order ID</p>
+                                                        <p class="font-medium">${id.substring(1,9).toUpperCase()}</p>
+                                                    </div>
+                                                    <div class="text-right">
+                                                        <p class="text-xs uppercase tracking-widest opacity-60">Status</p>
+                                                        <span class="inline-block px-3 py-1 text-xs font-bold uppercase rounded-full ${getStatusColor(o.status)}">${o.status}</span>
                                                     </div>
                                                 </div>
-                                            `).join('')}
-                                        </div>
-                                        <div class="mt-4 pt-4 border-t theme-border text-xs opacity-70">
-                                            <span class="font-bold uppercase">Shipped To:</span> ${o.customer.address}
-                                        </div>
-                                    </div>
-                                `).join('')}
+                                                <div class="space-y-3 mb-4">
+                                                    ${o.items.map(item => `
+                                                        <div class="flex justify-between items-center text-sm">
+                                                            <div class="flex items-center gap-3">
+                                                                <img src="${item.image}" class="w-10 h-10 object-cover rounded">
+                                                                <span>${item.title} (x${item.quantity})</span>
+                                                            </div>
+                                                            <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                                                        </div>
+                                                    `).join('')}
+                                                </div>
+                                                <div class="flex justify-between items-center pt-4 border-t theme-border text-sm">
+                                                    <span class="opacity-60">${new Date(o.date).toLocaleDateString()}</span>
+                                                    <span class="font-bold text-lg">Total: $${parseFloat(o.total).toFixed(2)}</span>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>`
+                                }
                             </div>
-                        `}
-                    </div>
-                `;
+                        </div>
+                    `;
+                }
             }
 
             content.innerHTML = html;
             lucide.createIcons();
         };
+
+        function getStatusColor(status) {
+            switch(status) {
+                case 'Processing': return 'bg-yellow-100 text-yellow-800';
+                case 'Shipped': return 'bg-blue-100 text-blue-800';
+                case 'Delivered': return 'bg-green-100 text-green-800';
+                case 'Cancelled': return 'bg-red-100 text-red-800';
+                default: return 'bg-gray-100 text-gray-800';
+            }
+        }
 
         function productCardHTML(p) {
             return `
@@ -670,31 +657,48 @@
             </div>`;
         }
 
+        // Auth Logic
+        window.handleUserClick = () => {
+            window.navigate('profile');
+        };
+
+        window.loginWithGoogle = () => {
+            signInWithPopup(auth, provider).catch(err => {
+                console.error("Login Error:", err);
+                alert("Login Failed!");
+            });
+        };
+
+        window.logoutUser = () => {
+            signOut(auth).then(() => {
+                window.navigate('home');
+            });
+        };
+
+        // Checkout Logic
         window.processCheckout = async () => {
+            const user = window.storeData.user;
             const name = document.getElementById('c-name').value;
             const email = document.getElementById('c-email').value;
             const address = document.getElementById('c-address').value;
             const district = document.getElementById('c-district').value;
             const state = document.getElementById('c-state').value;
             const pincode = document.getElementById('c-pincode').value;
-            const paymentMode = document.querySelector('input[name="paymentMode"]:checked').value;
+            const paymentMode = document.querySelector('input[name="payment"]:checked').value;
             
             const cart = window.storeData.cart;
             const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
-            const user = window.storeData.currentUser;
 
             if(!name || !email || !address || !district || !state || !pincode) {
-                alert("Please fill in all contact and complete address details including state, district and pincode.");
+                alert("Please fill all detailed address fields.");
                 return;
             }
 
-            const fullAddress = `${address}, ${district}, ${state} - ${pincode}`;
-
             const order = {
-                customer: { name, email, address: fullAddress, uid: user ? user.uid : 'guest' },
+                customer: { name, email, address, district, state, pincode },
                 items: cart,
                 total: total,
-                paymentMode: paymentMode,
+                paymentMethod: paymentMode,
                 date: new Date().toISOString(),
                 status: 'New'
             };
@@ -710,8 +714,8 @@
                 if(user) window.navigate('profile');
                 else window.navigate('home');
             } catch(e) {
-                console.error(e);
-                alert("Error placing order.");
+                console.error("Order Error:", e);
+                alert("Order Failed! Please check your Firebase Realtime Database Rules: " + e.message);
             } finally {
                 document.getElementById('loader-overlay').style.opacity = '0';
                 setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
@@ -720,6 +724,22 @@
 
 
         // --- ADMIN LOGIC ---
+        window.openAdminPanel = () => {
+            if(window.storeData.isAdmin) {
+                document.getElementById('store-layout').style.display = 'none';
+                document.getElementById('admin-layout').style.display = 'flex';
+                window.navigateAdmin('dashboard');
+            } else {
+                alert("Unauthorized! Only admin can access this panel.");
+            }
+        };
+
+        window.exitAdminPanel = () => {
+            document.getElementById('admin-layout').style.display = 'none';
+            document.getElementById('store-layout').style.display = 'flex';
+            window.navigate('home');
+        };
+
         window.navigateAdmin = (view) => {
             window.storeData.adminView = view;
             window.renderAdmin();
@@ -749,38 +769,41 @@
                             <h2 class="text-3xl font-serif">${Object.keys(window.storeData.products).length}</h2>
                         </div>
                     </div>
-                    <h3 class="text-xl font-serif mb-4">Manage Orders</h3>
-                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden overflow-x-auto">
+                `;
+            } 
+            else if (view === 'orders') {
+                const orders = Object.entries(window.storeData.orders).reverse();
+                content.innerHTML = `
+                    <h2 class="text-2xl font-serif mb-6">Manage Orders</h2>
+                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
                         <table class="w-full text-left text-sm whitespace-nowrap">
                             <thead class="bg-gray-50 border-b border-gray-200 uppercase text-xs tracking-wider text-gray-500">
-                                <tr><th class="p-4">Order ID</th><th class="p-4">Customer Info</th><th class="p-4">Total</th><th class="p-4">Update Status</th></tr>
+                                <tr><th class="p-4">ID</th><th class="p-4">Customer</th><th class="p-4">Date</th><th class="p-4">Total</th><th class="p-4">Method</th><th class="p-4">Status</th></tr>
                             </thead>
                             <tbody>
                                 ${orders.map(([id, o]) => `
                                     <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                                        <td class="p-4 font-medium align-top">${id.substring(1,8).toUpperCase()}<br><span class="text-xs text-gray-400 font-normal">${new Date(o.date).toLocaleDateString()}</span></td>
-                                        <td class="p-4 align-top">
-                                            <p class="font-medium">${o.customer.name}</p>
-                                            <p class="text-xs text-gray-500">${o.customer.email}</p>
-                                            <p class="text-xs text-gray-500 max-w-[200px] truncate mt-1" title="${o.customer.address}">${o.customer.address}</p>
-                                        </td>
-                                        <td class="p-4 font-medium align-top">$${parseFloat(o.total).toFixed(2)}<br><span class="text-xs text-gray-500 font-normal">${o.paymentMode || 'COD'}</span></td>
-                                        <td class="p-4 align-top">
-                                            <select onchange="window.updateOrderStatus('${id}', this.value)" class="p-2 border border-gray-300 rounded text-xs focus:ring-1 outline-none cursor-pointer ${o.status === 'Delivered' ? 'bg-green-50 text-green-700 font-bold' : 'bg-white'}">
-                                                <option value="New" ${o.status === 'New' ? 'selected' : ''}>New</option>
-                                                <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
-                                                <option value="Shipped" ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
-                                                <option value="Delivered" ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
-                                                <option value="Cancelled" ${o.status === 'Cancelled' ? 'selected' : ''}>Cancelled</option>
+                                        <td class="p-4 font-medium">${id.substring(1,8).toUpperCase()}</td>
+                                        <td class="p-4">${o.customer.name} <br><span class="text-xs text-gray-400">${o.customer.email}</span></td>
+                                        <td class="p-4">${new Date(o.date).toLocaleDateString()}</td>
+                                        <td class="p-4 font-medium">$${parseFloat(o.total).toFixed(2)}</td>
+                                        <td class="p-4">${o.paymentMethod || 'N/A'}</td>
+                                        <td class="p-4">
+                                            <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-xs p-1 border rounded bg-white font-medium ${getStatusColor(o.status)}">
+                                                <option value="New" ${o.status==='New'?'selected':''}>New</option>
+                                                <option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option>
+                                                <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
+                                                <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
+                                                <option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
                                             </select>
                                         </td>
                                     </tr>
-                                `).join('') || '<tr><td colspan="4" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
+                                `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
                             </tbody>
                         </table>
                     </div>
                 `;
-            } 
+            }
             else if (view === 'products') {
                 const products = Object.entries(window.storeData.products);
                 content.innerHTML = `
@@ -795,16 +818,16 @@
                                 <h4 class="text-sm font-medium truncate">${p.title}</h4>
                                 <p class="text-xs text-gray-500">$${p.price}</p>
                                 <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button onclick="window.openProductModal('${id}')" class="bg-blue-500 text-white p-1.5 rounded shadow-md hover:bg-blue-600"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
-                                    <button onclick="window.deleteProduct('${id}')" class="bg-red-500 text-white p-1.5 rounded shadow-md hover:bg-red-600"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                                    <button onclick="window.openProductModal('${id}')" class="bg-blue-500 text-white p-1.5 rounded-full shadow-md"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
+                                    <button onclick="window.deleteProduct('${id}')" class="bg-red-500 text-white p-1.5 rounded-full shadow-md"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                                 </div>
                             </div>
                         `).join('')}
                     </div>
 
-                    <!-- Add/Edit Product Modal (With Image URL Fallback) -->
+                    <!-- Add Product Modal -->
                     <div id="add-prod-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-                        <div class="bg-white rounded-lg p-6 w-full max-w-md max-h-[95vh] overflow-y-auto">
+                        <div class="bg-white rounded-lg p-6 w-full max-w-md">
                             <h3 class="text-xl font-serif mb-4" id="ap-modal-title">Add Product</h3>
                             <input type="hidden" id="ap-id">
                             <div class="space-y-4">
@@ -812,18 +835,10 @@
                                 <div><label class="text-xs font-bold text-gray-500 uppercase">Price ($)</label><input type="number" id="ap-price" class="w-full p-2 border rounded mt-1"></div>
                                 <div><label class="text-xs font-bold text-gray-500 uppercase">Description</label><textarea id="ap-desc" class="w-full p-2 border rounded mt-1 h-20"></textarea></div>
                                 
-                                <div class="p-3 bg-gray-50 border border-gray-200 rounded text-sm space-y-3">
-                                    <p class="text-xs font-bold text-gray-500 uppercase">Product Image (Choose One Method)</p>
-                                    <div>
-                                        <label class="text-xs text-gray-600 block mb-1">Method A: Upload File</label>
-                                        <input type="file" id="ap-image" accept="image/*" class="w-full p-1.5 border rounded text-xs bg-white">
-                                    </div>
-                                    <div class="text-center text-xs font-bold opacity-50">OR</div>
-                                    <div>
-                                        <label class="text-xs text-gray-600 block mb-1">Method B: Paste Image URL (Failsafe)</label>
-                                        <input type="text" id="ap-image-url" placeholder="https://..." class="w-full p-2 border rounded bg-white">
-                                        <p class="text-[10px] text-gray-400 mt-1">If upload gets stuck, paste any image URL here instead.</p>
-                                    </div>
+                                <div>
+                                    <label class="text-xs font-bold text-gray-500 uppercase">Upload Image from Gallery</label>
+                                    <input type="file" id="ap-image" accept="image/*" class="w-full p-2 border rounded mt-1 text-sm bg-white">
+                                    <p class="text-[10px] text-green-600 mt-1 font-bold" id="ap-image-help">✓ Free Mode: Image will be compressed and saved directly to Realtime Database (No Storage needed!)</p>
                                 </div>
                             </div>
                             <div class="mt-6 flex justify-end gap-3">
@@ -857,13 +872,12 @@
             lucide.createIcons();
         };
 
-        window.updateOrderStatus = async (orderId, newStatus) => {
+        window.updateOrderStatus = async (id, status) => {
             try {
-                await update(ref(db, `orders/${orderId}`), { status: newStatus });
-                // Alert via small notification ideally, but standard alert works for admin
+                await update(ref(db, `orders/${id}`), { status: status });
+                alert("Order status updated!");
             } catch(e) {
-                console.error(e);
-                alert("Failed to update order status.");
+                alert("Failed to update status.");
             }
         };
 
@@ -877,7 +891,6 @@
                 document.getElementById('ap-title').value = p.title;
                 document.getElementById('ap-price').value = p.price;
                 document.getElementById('ap-desc').value = p.description;
-                document.getElementById('ap-image-url').value = p.image;
                 document.getElementById('ap-image').value = '';
                 titleEl.innerText = "Edit Product";
             } else {
@@ -885,11 +898,44 @@
                 document.getElementById('ap-title').value = '';
                 document.getElementById('ap-price').value = '';
                 document.getElementById('ap-desc').value = '';
-                document.getElementById('ap-image-url').value = '';
                 document.getElementById('ap-image').value = '';
                 titleEl.innerText = "Add Product";
             }
             modal.classList.remove('hidden');
+        };
+
+        const compressImage = (file) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = event => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const MAX_WIDTH = 800;
+                        const MAX_HEIGHT = 800;
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > height && width > MAX_WIDTH) {
+                            height *= MAX_WIDTH / width;
+                            width = MAX_WIDTH;
+                        } else if (height > MAX_HEIGHT) {
+                            width *= MAX_HEIGHT / height;
+                            height = MAX_HEIGHT;
+                        }
+                        
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        
+                        resolve(canvas.toDataURL('image/jpeg', 0.6)); 
+                    };
+                };
+                reader.onerror = error => reject(error);
+            });
         };
 
         window.saveProduct = async () => {
@@ -898,26 +944,25 @@
             const price = document.getElementById('ap-price').value;
             const desc = document.getElementById('ap-desc').value;
             const fileInput = document.getElementById('ap-image');
-            let imageUrl = document.getElementById('ap-image-url').value;
             const btn = document.getElementById('btn-save-prod');
 
             if(!title || !price) {
                 alert("Title and Price are required!"); return;
             }
-            if(!fileInput.files[0] && !imageUrl) {
-                alert("Please provide an Image! You can either upload a file OR paste an Image URL."); return;
+            if(!id && !fileInput.files[0]) {
+                alert("Please select an Image from your gallery!"); return;
             }
 
             btn.innerText = "Saving...";
             btn.disabled = true;
 
             try {
-                // Upload logic only if file is selected
+                let imageUrl = null;
+                
                 if(fileInput.files[0]) {
-                    const file = fileInput.files[0];
-                    const sRef = storageRef(storage, 'products/' + Date.now() + '_' + file.name);
-                    await uploadBytes(sRef, file);
-                    imageUrl = await getDownloadURL(sRef);
+                    imageUrl = await compressImage(fileInput.files[0]);
+                } else if (id) {
+                    imageUrl = window.storeData.products[id].image;
                 }
 
                 const newProd = { title, price: Number(price), description: desc, image: imageUrl };
@@ -933,7 +978,7 @@
                 document.getElementById('add-prod-modal').classList.add('hidden');
             } catch(e) {
                 console.error("Save Error:", e);
-                alert("Save Failed: " + e.message + "\n\nTip: If upload gets stuck due to Storage Rules, paste an Image URL in Method B instead.");
+                alert("Save Failed! Please check your Firebase Database Rules: " + e.message);
             } finally {
                 btn.innerText = "Save Product";
                 btn.disabled = false;
@@ -957,7 +1002,7 @@
             } catch(e) { console.error(e); alert("Failed to save."); }
         };
 
-        // --- SEED INITIAL DATA ---
+        // Seed Initial Data
         function seedInitialData() {
             const mock = [
                 { title: 'The Minimalist Oversized Trench', price: 245, description: 'Crafted from water-resistant organic cotton gabardine. Essential transitional piece.', image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800' },
