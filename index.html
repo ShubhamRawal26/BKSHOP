@@ -6,7 +6,7 @@
     <title>Premium Store</title>
     
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -34,17 +34,17 @@
 
     <style>
         :root {
-            --bg-color: #ffffff;
-            --text-color: #000000;
-            --accent-color: #f3f4f6;
-            --border-color: #e5e7eb;
+            --bg-color: #f8fafc;
+            --text-color: #0f172a;
+            --accent-color: #f1f5f9;
+            --border-color: #e2e8f0;
         }
 
         .dark-theme {
-            --bg-color: #111827;
-            --text-color: #ffffff;
-            --accent-color: #1f2937;
-            --border-color: #374151;
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --accent-color: #1e293b;
+            --border-color: #334155;
         }
 
         body {
@@ -64,16 +64,16 @@
             box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
         }
         .dark-theme .glass-card {
-            background: rgba(17, 24, 39, 0.6);
+            background: rgba(15, 23, 42, 0.6);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
         .glass-header {
-            background: rgba(255, 255, 255, 0.85);
+            background: rgba(248, 250, 252, 0.85);
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
         }
         .dark-theme .glass-header {
-            background: rgba(17, 24, 39, 0.85);
+            background: rgba(15, 23, 42, 0.85);
         }
 
         .theme-border { border-color: var(--border-color); }
@@ -107,7 +107,7 @@
     <div id="store-layout" class="w-full flex-1 flex flex-col">
         <!-- Header -->
         <div class="bg-black text-white text-[10px] uppercase tracking-widest text-center py-2 px-4" id="announcement-bar">
-            Free shipping on orders over $150
+            Free shipping on orders over ₹1500
         </div>
         
         <header class="sticky top-0 z-40 glass-header border-b theme-border shadow-sm transition-colors">
@@ -141,7 +141,7 @@
 
         <!-- Mobile Menu -->
         <div id="mobile-menu-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleMenu(false)"></div>
-        <div id="mobile-menu-drawer" class="fixed top-0 left-0 h-full w-[80%] sm:w-[300px] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full" style="background-color: var(--bg-color);">
+        <div id="mobile-menu-drawer" class="fixed top-0 left-0 h-full w-[80%] sm:w-[300px] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out -translate-x-full glass-header">
             <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
                 <span class="font-serif tracking-widest font-bold uppercase text-lg">Menu</span>
                 <button onclick="window.toggleMenu(false)" class="opacity-50 hover:opacity-100 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -166,7 +166,7 @@
 
         <!-- Cart Drawer -->
         <div id="cart-backdrop" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-opacity duration-300" onclick="window.toggleCart(false)"></div>
-        <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[400px] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out translate-x-full" style="background-color: var(--bg-color);">
+        <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[400px] z-50 flex flex-col shadow-2xl transition-transform duration-300 ease-in-out translate-x-full glass-header">
             <div class="px-6 py-5 border-b theme-border flex items-center justify-between">
                 <h2 class="text-sm font-medium tracking-widest uppercase">Your Cart</h2>
                 <button onclick="window.toggleCart(false)" class="opacity-50 hover:opacity-100 transition-colors"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -175,10 +175,10 @@
             <div id="cart-footer" class="p-6 theme-bg-accent border-t theme-border hidden">
                 <div class="flex justify-between items-center mb-4 text-sm">
                     <span class="uppercase tracking-wide opacity-70">Subtotal</span>
-                    <span id="cart-total" class="font-medium">$0.00</span>
+                    <span id="cart-total" class="font-medium">₹0.00</span>
                 </div>
                 <p class="text-xs opacity-60 mb-6 tracking-wide text-center">Taxes and shipping calculated at checkout</p>
-                <button onclick="window.navigate('checkout'); window.toggleCart(false);" class="w-full py-4 text-sm uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">
+                <button onclick="window.navigate('checkout'); window.toggleCart(false);" class="w-full py-4 text-sm uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black rounded-full shadow-md font-bold">
                     Checkout
                 </button>
             </div>
@@ -240,7 +240,6 @@
             window.storeData.user = user;
             window.storeData.isAdmin = user && user.email === ADMIN_EMAIL;
             
-            // Show/Hide Admin Link in Header & Mobile Menu
             const headerAdmin = document.getElementById('header-admin-link');
             const mobileAdmin = document.getElementById('mobile-admin-link');
             if (window.storeData.isAdmin) {
@@ -340,8 +339,7 @@
         window.addToCart = (productId, quantity = 1) => {
             const product = window.storeData.products[productId];
             if (!product) {
-                alert("Error: Product details not found!");
-                return;
+                alert("Error: Product not found!"); return;
             }
             const existing = window.storeData.cart.find(item => item.id === productId);
             if (existing) {
@@ -381,7 +379,7 @@
                     <div class="h-full flex flex-col items-center justify-center text-center space-y-6">
                         <i data-lucide="shopping-bag" class="w-12 h-12 opacity-20"></i>
                         <p class="opacity-60 tracking-wide">Your cart is currently empty.</p>
-                        <button onclick="window.navigate('plp'); window.toggleCart(false);" class="px-6 py-3 bg-black text-white text-sm uppercase tracking-widest hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">Continue Shopping</button>
+                        <button onclick="window.navigate('plp'); window.toggleCart(false);" class="px-6 py-3 bg-black text-white text-sm uppercase tracking-widest hover:bg-gray-800 transition-colors dark:bg-white dark:text-black rounded-full">Continue Shopping</button>
                     </div>`;
                 footer.classList.add('hidden');
             } else {
@@ -391,7 +389,7 @@
                     total += price * item.quantity;
                     return `
                     <div class="flex gap-4">
-                        <div class="w-24 aspect-[4/5] flex-shrink-0 theme-bg-accent">
+                        <div class="w-24 aspect-[4/5] flex-shrink-0 theme-bg-accent rounded-md overflow-hidden border theme-border">
                             <img src="${item.image}" class="w-full h-full object-cover" />
                         </div>
                         <div class="flex-1 flex flex-col">
@@ -400,17 +398,17 @@
                                 <button onclick="window.updateCartQty(${index}, -${item.quantity})" class="opacity-50 hover:opacity-100"><i data-lucide="x" class="w-4 h-4"></i></button>
                             </div>
                             <div class="mt-auto flex items-center justify-between">
-                                <div class="flex items-center border theme-border w-fit">
+                                <div class="flex items-center border theme-border w-fit rounded">
                                     <button onclick="window.updateCartQty(${index}, -1)" class="p-2 opacity-50 hover:opacity-100"><i data-lucide="minus" class="w-3 h-3"></i></button>
                                     <span class="w-8 text-center text-xs font-medium">${item.quantity}</span>
                                     <button onclick="window.updateCartQty(${index}, 1)" class="p-2 opacity-50 hover:opacity-100"><i data-lucide="plus" class="w-3 h-3"></i></button>
                                 </div>
-                                <span class="text-sm font-medium">$${(price * item.quantity).toFixed(2)}</span>
+                                <span class="text-sm font-medium">₹${(price * item.quantity).toFixed(2)}</span>
                             </div>
                         </div>
                     </div>`;
                 }).join('');
-                document.getElementById('cart-total').innerText = `$${total.toFixed(2)}`;
+                document.getElementById('cart-total').innerText = `₹${total.toFixed(2)}`;
                 footer.classList.remove('hidden');
             }
             lucide.createIcons();
@@ -433,7 +431,7 @@
                         <div class="relative z-10 text-center px-4 flex flex-col items-center glass-card p-12 rounded-3xl !border-white/20">
                             <p class="text-white text-xs sm:text-sm tracking-[0.3em] uppercase mb-4 drop-shadow-md">The New Standard</p>
                             <h1 class="text-5xl sm:text-7xl font-serif text-white mb-8 drop-shadow-lg">Autumn Collection</h1>
-                            <button class="bg-white text-black hover:bg-gray-100 uppercase text-xs px-10 py-4 tracking-widest transition-colors font-bold rounded-full">Shop Now</button>
+                            <button class="bg-white text-black hover:bg-gray-100 uppercase text-xs px-10 py-4 tracking-widest transition-colors font-bold rounded-full shadow-xl hover:scale-105 duration-300">Shop Now</button>
                         </div>
                     </div>
                     <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
@@ -484,7 +482,7 @@
                                         </div>
                                         <span class="text-xs opacity-60">(124 Reviews)</span>
                                     </div>
-                                    <span class="text-2xl font-medium">$${parseFloat(p.price).toFixed(2)}</span>
+                                    <span class="text-2xl font-medium">₹${parseFloat(p.price).toFixed(2)}</span>
                                 </div>
                                 <div class="pt-6 border-t theme-border">
                                     <p class="text-sm opacity-80 leading-relaxed font-light">${p.description}</p>
@@ -494,6 +492,12 @@
                                 </button>
                                 
                                 <div class="space-y-4 pt-4">
+                                    <details class="group border-t theme-border pt-4">
+                                        <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-sm uppercase tracking-wide">
+                                            <span>Product Details</span>
+                                            <span class="transition group-open:rotate-180">
+                                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                                            </span>
                                         </summary>
                                         <div class="text-sm opacity-70 mt-3 font-light leading-relaxed">
                                             Premium quality materials. Designed for longevity and everyday comfort. Imported.
@@ -507,7 +511,7 @@
                                             </span>
                                         </summary>
                                         <div class="text-sm opacity-70 mt-3 font-light leading-relaxed">
-                                            Free standard shipping on orders over $150. Returns accepted within 30 days of purchase.
+                                            Free standard shipping on orders over ₹1500. Returns accepted within 30 days of purchase.
                                         </div>
                                     </details>
                                 </div>
@@ -530,69 +534,69 @@
                         <div class="w-full md:w-3/5 space-y-8">
                             <div>
                                 <h2 class="text-2xl font-serif pb-4">Contact & Delivery</h2>
-                                <div class="space-y-4 mt-4">
-                                    <input type="text" id="c-name" placeholder="Full Name" value="${user ? user.displayName : ''}" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                                    <input type="email" id="c-email" placeholder="Email" value="${user ? user.email : ''}" ${user ? 'readonly' : ''} class="w-full p-3 border theme-border ${user ? 'bg-gray-100 dark:bg-gray-800' : 'bg-transparent'} outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                <div class="space-y-4 mt-4 glass-card p-6 rounded-2xl">
+                                    <input type="text" id="c-name" placeholder="Full Name" value="${user ? user.displayName : ''}" class="w-full p-3 border theme-border bg-white/50 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-lg">
+                                    <input type="email" id="c-email" placeholder="Email" value="${user ? user.email : ''}" ${user ? 'readonly' : ''} class="w-full p-3 border theme-border ${user ? 'bg-gray-100 dark:bg-gray-800' : 'bg-white/50'} outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-lg">
                                     
-                                    <input type="text" id="c-address" placeholder="Street Address / Locality" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                    <input type="text" id="c-address" placeholder="Street Address / Locality" class="w-full p-3 border theme-border bg-white/50 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-lg">
                                     
                                     <div class="grid grid-cols-2 gap-4">
-                                        <input type="text" id="c-district" placeholder="City / District" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
-                                        <input type="text" id="c-state" placeholder="State" class="w-full p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                        <input type="text" id="c-district" placeholder="City / District" class="w-full p-3 border theme-border bg-white/50 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-lg">
+                                        <input type="text" id="c-state" placeholder="State" class="w-full p-3 border theme-border bg-white/50 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-lg">
                                     </div>
-                                    <input type="text" id="c-pincode" placeholder="PIN Code" class="w-full md:w-1/2 p-3 border theme-border bg-transparent outline-none focus:ring-1 focus:ring-black dark:focus:ring-white">
+                                    <input type="text" id="c-pincode" placeholder="PIN Code" class="w-full md:w-1/2 p-3 border theme-border bg-white/50 outline-none focus:ring-2 focus:ring-black dark:focus:ring-white rounded-lg">
                                 </div>
                             </div>
 
                             <div>
                                 <h2 class="text-2xl font-serif pb-4">Payment Method</h2>
                                 <div class="space-y-3 mt-4">
-                                    <label class="flex items-center gap-3 p-4 border theme-border rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                                    <label class="flex items-center gap-3 p-4 border theme-border rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition glass-card">
                                         <input type="radio" name="payment" value="COD" checked class="w-4 h-4 text-black focus:ring-black accent-black">
                                         <span class="font-medium tracking-wide">Cash on Delivery (COD)</span>
                                     </label>
-                                    <label class="flex items-center gap-3 p-4 border theme-border rounded cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition">
+                                    <label class="flex items-center gap-3 p-4 border theme-border rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800 transition glass-card">
                                         <input type="radio" name="payment" value="UPI" class="w-4 h-4 text-black focus:ring-black accent-black">
                                         <span class="font-medium tracking-wide">UPI (Mock)</span>
                                     </label>
                                 </div>
                             </div>
 
-                            <button onclick="window.processCheckout()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black mt-6 font-medium">
-                                Place Order - $${total.toFixed(2)}
+                            <button onclick="window.processCheckout()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black mt-6 font-bold rounded-full shadow-lg">
+                                Place Order - ₹${total.toFixed(2)}
                             </button>
                         </div>
 
-                        <div class="w-full md:w-2/5 theme-bg-accent p-6 h-fit sticky top-28 rounded-sm">
-                            <h3 class="font-serif text-xl mb-6">Order Summary</h3>
+                        <div class="w-full md:w-2/5 glass-card p-6 h-fit sticky top-28 rounded-2xl shadow-sm">
+                            <h3 class="font-serif text-xl mb-6 border-b theme-border pb-4">Order Summary</h3>
                             <div class="space-y-4 mb-6">
                                 ${cart.map(item => {
                                     const price = parseFloat(item.price) || 0;
                                     return `
                                     <div class="flex justify-between items-center text-sm">
                                         <div class="flex items-center gap-4">
-                                            <div class="w-16 h-20 bg-white dark:bg-gray-800 relative">
+                                            <div class="w-16 h-20 bg-white dark:bg-gray-800 relative rounded-md overflow-hidden border theme-border shadow-sm">
                                                 <img src="${item.image}" class="w-full h-full object-cover">
-                                                <span class="absolute -top-2 -right-2 w-5 h-5 bg-gray-500 text-white rounded-full flex items-center justify-center text-[10px]">${item.quantity}</span>
+                                                <span class="absolute -top-2 -right-2 w-5 h-5 bg-black text-white rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-white">${item.quantity}</span>
                                             </div>
                                             <span class="font-medium max-w-[150px] truncate">${item.title}</span>
                                         </div>
-                                        <span class="font-medium">$${(price * item.quantity).toFixed(2)}</span>
+                                        <span class="font-bold">₹${(price * item.quantity).toFixed(2)}</span>
                                     </div>
                                 `}).join('')}
                             </div>
                             <div class="border-t theme-border pt-4 space-y-2 text-sm">
                                 <div class="flex justify-between opacity-70">
                                     <span>Subtotal</span>
-                                    <span>$${total.toFixed(2)}</span>
+                                    <span>₹${total.toFixed(2)}</span>
                                 </div>
                                 <div class="flex justify-between opacity-70">
                                     <span>Shipping</span>
                                     <span>Free</span>
                                 </div>
-                                <div class="flex justify-between font-bold text-lg pt-2 border-t theme-border mt-2">
+                                <div class="flex justify-between font-bold text-lg pt-4 border-t theme-border mt-4">
                                     <span>Total</span>
-                                    <span>$${total.toFixed(2)}</span>
+                                    <span class="font-serif text-2xl">₹${total.toFixed(2)}</span>
                                 </div>
                             </div>
                         </div>
@@ -604,7 +608,7 @@
                         <div class="max-w-md mx-auto py-24 px-4 text-center">
                             <h2 class="text-3xl font-serif mb-6">Account Login</h2>
                             <p class="opacity-60 text-sm mb-8">Sign in to track your orders, save products, and experience faster checkouts.</p>
-                            <button onclick="window.loginWithGoogle()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 flex items-center justify-center gap-3 rounded-full shadow-lg dark:bg-white dark:text-black font-bold">
+                            <button onclick="window.loginWithGoogle()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 flex items-center justify-center gap-3 rounded-full shadow-lg dark:bg-white dark:text-black font-bold hover:scale-105 transition-transform">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                                 Continue with Google
                             </button>
@@ -618,17 +622,17 @@
                     html = `
                         <div class="max-w-[1200px] mx-auto py-12 px-4 flex flex-col md:flex-row gap-12">
                             <div class="w-full md:w-1/4 space-y-6">
-                                <div class="text-center md:text-left">
-                                    <div class="w-20 h-20 bg-gray-200 rounded-full mx-auto md:mx-0 mb-4 overflow-hidden">
+                                <div class="text-center md:text-left glass-card p-6 rounded-2xl">
+                                    <div class="w-20 h-20 bg-gray-200 rounded-full mx-auto md:mx-0 mb-4 overflow-hidden border-4 border-white shadow-sm">
                                         <img src="${user.photoURL || 'https://via.placeholder.com/150'}" class="w-full h-full object-cover">
                                     </div>
-                                    <h2 class="text-xl font-serif">${user.displayName}</h2>
+                                    <h2 class="text-xl font-serif font-bold">${user.displayName}</h2>
                                     <p class="text-sm opacity-60">${user.email}</p>
                                 </div>
                                 <div class="flex flex-col space-y-2 pt-6 border-t theme-border">
-                                    <button class="text-left py-2 font-medium">Order History</button>
-                                    ${window.storeData.isAdmin ? `<button onclick="window.openAdminPanel()" class="text-left py-2 text-green-600 font-bold uppercase tracking-widest text-sm mt-4 border-t theme-border pt-4">Go to Admin Panel</button>` : ''}
-                                    <button onclick="window.logoutUser()" class="text-left py-2 text-red-500 font-medium">Sign Out</button>
+                                    <button class="text-left py-2 font-medium hover:opacity-50 transition-opacity">Order History</button>
+                                    ${window.storeData.isAdmin ? `<button onclick="window.openAdminPanel()" class="text-left py-2 text-green-600 font-bold uppercase tracking-widest text-sm mt-4 border-t theme-border pt-4 flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Go to Admin Panel</button>` : ''}
+                                    <button onclick="window.logoutUser()" class="text-left py-2 text-red-500 font-medium hover:opacity-50 transition-opacity">Sign Out</button>
                                 </div>
                             </div>
                             
@@ -643,39 +647,40 @@
                                     : 
                                     `<div class="space-y-8">
                                         ${myOrders.map(([id, o]) => `
-                                            <div class="glass-card rounded-2xl p-6 shadow-sm">
+                                            <div class="glass-card rounded-2xl p-6 shadow-sm relative overflow-hidden">
+                                                <div class="absolute top-0 left-0 w-1 h-full ${getStatusBorder(o.status)}"></div>
                                                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b theme-border pb-4 gap-4">
                                                     <div>
-                                                        <p class="text-xs uppercase tracking-widest opacity-60 mb-1">Order ID</p>
+                                                        <p class="text-[10px] uppercase tracking-widest opacity-60 mb-1 font-bold">Order ID</p>
                                                         <p class="font-bold font-serif text-lg">#${id.substring(1,9).toUpperCase()}</p>
                                                     </div>
                                                     <div class="text-right">
-                                                        <span class="inline-block px-4 py-1.5 text-xs font-bold uppercase rounded-full ${getStatusColor(o.status)}">${o.status}</span>
+                                                        <span class="inline-block px-4 py-1.5 text-[10px] font-bold uppercase tracking-widest rounded-full shadow-sm border border-black/5 ${getStatusColor(o.status)}">${o.status}</span>
                                                     </div>
                                                 </div>
                                                 
-                                                <div class="mb-8 overflow-x-auto pb-4">
+                                                <div class="mb-8 overflow-x-auto pb-4 pt-2">
                                                     ${getTrackingUI(o.status)}
                                                 </div>
 
-                                                <h4 class="text-xs font-bold uppercase tracking-widest opacity-50 mb-4">Items in Order</h4>
-                                                <div class="space-y-4 mb-6 bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl">
+                                                <h4 class="text-[10px] font-bold uppercase tracking-widest opacity-50 mb-3"><i data-lucide="shopping-bag" class="w-3 h-3 inline mb-0.5"></i> Items in Order</h4>
+                                                <div class="space-y-3 mb-6 bg-gray-50/50 dark:bg-gray-800/30 p-4 rounded-xl border theme-border">
                                                     ${o.items.map(item => `
                                                         <div class="flex justify-between items-center text-sm">
                                                             <div class="flex items-center gap-4">
-                                                                <img src="${item.image}" class="w-12 h-16 object-cover rounded shadow-sm border theme-border">
+                                                                <img src="${item.image}" class="w-12 h-16 object-cover rounded shadow-sm border theme-border bg-white">
                                                                 <div>
                                                                     <p class="font-medium line-clamp-1">${item.title}</p>
-                                                                    <p class="text-xs opacity-60 mt-1">Qty: ${item.quantity}</p>
+                                                                    <p class="text-xs opacity-60 mt-1">Qty: <span class="font-bold">${item.quantity}</span></p>
                                                                 </div>
                                                             </div>
-                                                            <span class="font-bold">$${(item.price * item.quantity).toFixed(2)}</span>
+                                                            <span class="font-bold">₹${(parseFloat(item.price) * item.quantity).toFixed(2)}</span>
                                                         </div>
                                                     `).join('')}
                                                 </div>
                                                 <div class="flex justify-between items-center pt-4 border-t theme-border">
-                                                    <span class="opacity-60 text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-1"></i> ${new Date(o.date).toLocaleDateString()}</span>
-                                                    <span class="font-serif font-bold text-2xl text-black dark:text-white">Total: $${parseFloat(o.total).toFixed(2)}</span>
+                                                    <span class="opacity-60 text-xs font-medium uppercase tracking-widest"><i data-lucide="calendar" class="w-3 h-3 inline mb-0.5 mr-1"></i> ${new Date(o.date).toLocaleDateString()}</span>
+                                                    <span class="font-serif font-bold text-2xl text-black dark:text-white">Total: ₹${parseFloat(o.total).toFixed(2)}</span>
                                                 </div>
                                             </div>
                                         `).join('')}
@@ -691,7 +696,6 @@
             lucide.createIcons();
         };
 
-        // Helper function for Visual Tracking Bar
         function getTrackingUI(status) {
             const steps = ['New', 'Processing', 'Shipped', 'Delivered'];
             let currentIndex = steps.indexOf(status);
@@ -701,9 +705,8 @@
             }
             
             let html = '<div class="flex items-center justify-between w-full min-w-[300px] max-w-xl mx-auto relative">';
-            // Background line
             html += '<div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-gray-200 dark:bg-gray-700 -z-10 rounded-full"></div>';
-            // Active line progress
+            
             let progress = (currentIndex / (steps.length - 1)) * 100;
             html += `<div class="absolute left-4 top-1/2 -translate-y-1/2 h-1 bg-green-500 -z-10 rounded-full transition-all duration-1000" style="width: calc(${progress}% - 2rem);"></div>`;
             
@@ -732,6 +735,16 @@
                 default: return 'bg-gray-100 text-gray-800';
             }
         }
+        
+        function getStatusBorder(status) {
+            switch(status) {
+                case 'Processing': return 'bg-yellow-400';
+                case 'Shipped': return 'bg-blue-400';
+                case 'Delivered': return 'bg-green-500';
+                case 'Cancelled': return 'bg-red-500';
+                default: return 'bg-gray-400';
+            }
+        }
 
         function productCardHTML(p) {
             return `
@@ -747,14 +760,13 @@
                         <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                         <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
                         <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                        <span class="text-[10px] text-gray-500 ml-1">(124)</span>
+                        <span class="text-[10px] text-gray-500 ml-1 font-bold">(124)</span>
                     </div>
-                    <span class="font-bold text-sm">$${parseFloat(p.price).toFixed(2)}</span>
+                    <span class="font-bold text-sm">₹${parseFloat(p.price).toFixed(2)}</span>
                 </div>
             </div>`;
         }
 
-        // Auth Logic
         window.handleUserClick = () => {
             window.navigate('profile');
         };
@@ -772,7 +784,6 @@
             });
         };
 
-        // Checkout Logic
         window.processCheckout = async () => {
             const user = window.storeData.user;
             const name = document.getElementById('c-name').value;
@@ -810,6 +821,55 @@
                 alert(`Order Placed Successfully via ${paymentMode}!`);
                 if(user) window.navigate('profile');
                 else window.navigate('home');
+            } catch(e) {
+                console.error("Order Error:", e);
+                alert("Order Failed! Please check your Firebase Realtime Database Rules: " + e.message);
+            } finally {
+                document.getElementById('loader-overlay').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
+            }
+        };
+
+        window.openAdminPanel = () => {
+            if(window.storeData.isAdmin) {
+                document.getElementById('store-layout').style.display = 'none';
+                document.getElementById('admin-layout').style.display = 'flex';
+                window.navigateAdmin('dashboard');
+            } else {
+                alert("Unauthorized! Only admin can access this panel.");
+            }
+        };
+
+        window.exitAdminPanel = () => {
+            document.getElementById('admin-layout').style.display = 'none';
+            document.getElementById('store-layout').style.display = 'flex';
+            window.navigate('home');
+        };
+
+        window.navigateAdmin = (view) => {
+            window.storeData.adminView = view;
+            window.renderAdmin();
+        };
+
+        window.renderAdmin = () => {
+            const content = document.getElementById('admin-content');
+            const view = window.storeData.adminView;
+            
+            if (view === 'dashboard') {
+                const orders = Object.entries(window.storeData.orders).reverse();
+                let revenue = 0;
+                orders.forEach(([id, o]) => revenue += (parseFloat(o.total) || 0));
+
+                content.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white p-6 border border-gray-200 rounded-xl shadow-sm">
+                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2 font-bold"><i data-lucide="indian-rupee" class="w-4 h-4 inline mb-1"></i> Total Revenue</p>
+                            <h2 class="text-3xl font-serif">₹${revenue.toFixed(2)}</h2>
+                        </div>
+                        <div class="bg-white p-6 border border-gray-200 rounded-xl shadow-sm">
+                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2 font-bold"><i data-lucide="shopping-cart" class="w-4 h-4 inline mb-1"></i> Total Orders</p>
+                            <h2 class="text-3xl font-serif">${orders.length}</h2>
+                        </div>
                         <div class="bg-white p-6 border border-gray-200 rounded-xl shadow-sm">
                             <p class="text-sm text-gray-500 uppercase tracking-widest mb-2 font-bold"><i data-lucide="package" class="w-4 h-4 inline mb-1"></i> Products</p>
                             <h2 class="text-3xl font-serif">${Object.keys(window.storeData.products).length}</h2>
@@ -824,7 +884,6 @@
                     <div class="space-y-6">
                         ${orders.map(([id, o]) => `
                             <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm overflow-hidden relative">
-                                <!-- Order Header -->
                                 <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-100 pb-4 mb-6 gap-4">
                                     <div>
                                         <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Order ID</p>
@@ -849,9 +908,7 @@
                                     </div>
                                 </div>
                                 
-                                <!-- Order Body -->
                                 <div class="flex flex-col lg:flex-row gap-8">
-                                    <!-- Items Ordered -->
                                     <div class="flex-1 space-y-4">
                                         <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 flex items-center gap-2"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Items Ordered</h4>
                                         <div class="space-y-4">
@@ -860,15 +917,14 @@
                                                     <img src="${item.image}" class="w-16 h-20 object-cover rounded-md border border-gray-200 shadow-sm bg-white">
                                                     <div class="flex-1">
                                                         <p class="text-sm font-bold line-clamp-1 mb-1">${item.title}</p>
-                                                        <span class="inline-block bg-white px-2 py-1 rounded text-xs font-medium text-gray-600 border border-gray-200 shadow-sm">Qty: ${item.quantity} &nbsp;|&nbsp; $${parseFloat(item.price).toFixed(2)} each</span>
+                                                        <span class="inline-block bg-white px-2 py-1 rounded text-xs font-medium text-gray-600 border border-gray-200 shadow-sm">Qty: ${item.quantity} &nbsp;|&nbsp; ₹${parseFloat(item.price).toFixed(2)} each</span>
                                                     </div>
-                                                    <p class="text-lg font-bold text-gray-900">$${(item.price * item.quantity).toFixed(2)}</p>
+                                                    <p class="text-lg font-bold text-gray-900">₹${(parseFloat(item.price) * item.quantity).toFixed(2)}</p>
                                                 </div>
                                             `).join('')}
                                         </div>
                                     </div>
                                     
-                                    <!-- Customer Info Sidebar -->
                                     <div class="w-full lg:w-1/3 bg-gray-50 rounded-2xl p-5 border border-gray-200 h-fit">
                                         <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4"></i> Customer Details</h4>
                                         <div class="space-y-3">
@@ -892,7 +948,7 @@
                                         
                                         <div class="mt-6 pt-4 border-t border-gray-200 flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
                                             <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Total Amount</span>
-                                            <span class="text-2xl font-serif font-bold text-black">$${parseFloat(o.total).toFixed(2)}</span>
+                                            <span class="text-2xl font-serif font-bold text-black">₹${parseFloat(o.total).toFixed(2)}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -906,17 +962,17 @@
                 content.innerHTML = `
                     <div class="flex justify-between items-center mb-6">
                         <h2 class="text-2xl font-serif">Manage Products</h2>
-                        <button onclick="window.openProductModal()" class="bg-black text-white px-4 py-2 text-sm uppercase tracking-widest rounded-md hover:bg-gray-800">Add New Product</button>
+                        <button onclick="window.openProductModal()" class="bg-black text-white px-4 py-2 text-sm uppercase tracking-widest rounded-md hover:bg-gray-800 shadow-md">Add New Product</button>
                     </div>
                     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                         ${products.map(([id, p]) => `
                             <div class="bg-white border border-gray-200 rounded-lg p-3 text-center relative group">
                                 <img src="${p.image}" class="w-full aspect-[4/5] object-cover rounded mb-2">
                                 <h4 class="text-sm font-medium truncate">${p.title}</h4>
-                                <p class="text-xs text-gray-500">$${p.price}</p>
+                                <p class="text-xs text-gray-500">₹${parseFloat(p.price).toFixed(2)}</p>
                                 <div class="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <button onclick="window.openProductModal('${id}')" class="bg-blue-500 text-white p-1.5 rounded-full shadow-md"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
-                                    <button onclick="window.deleteProduct('${id}')" class="bg-red-500 text-white p-1.5 rounded-full shadow-md"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
+                                    <button onclick="window.openProductModal('${id}')" class="bg-blue-500 text-white p-1.5 rounded-full shadow-md hover:bg-blue-600"><i data-lucide="edit-2" class="w-3 h-3"></i></button>
+                                    <button onclick="window.deleteProduct('${id}')" class="bg-red-500 text-white p-1.5 rounded-full shadow-md hover:bg-red-600"><i data-lucide="trash-2" class="w-3 h-3"></i></button>
                                 </div>
                             </div>
                         `).join('')}
@@ -924,23 +980,23 @@
 
                     <!-- Add Product Modal -->
                     <div id="add-prod-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-                        <div class="bg-white rounded-lg p-6 w-full max-w-md">
+                        <div class="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl">
                             <h3 class="text-xl font-serif mb-4" id="ap-modal-title">Add Product</h3>
                             <input type="hidden" id="ap-id">
                             <div class="space-y-4">
-                                <div><label class="text-xs font-bold text-gray-500 uppercase">Title</label><input type="text" id="ap-title" class="w-full p-2 border rounded mt-1"></div>
-                                <div><label class="text-xs font-bold text-gray-500 uppercase">Price ($)</label><input type="number" id="ap-price" class="w-full p-2 border rounded mt-1"></div>
-                                <div><label class="text-xs font-bold text-gray-500 uppercase">Description</label><textarea id="ap-desc" class="w-full p-2 border rounded mt-1 h-20"></textarea></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase tracking-widest">Title</label><input type="text" id="ap-title" class="w-full p-2 border border-gray-200 rounded-lg mt-1 outline-none focus:border-black"></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase tracking-widest">Price (₹)</label><input type="number" id="ap-price" class="w-full p-2 border border-gray-200 rounded-lg mt-1 outline-none focus:border-black"></div>
+                                <div><label class="text-xs font-bold text-gray-500 uppercase tracking-widest">Description</label><textarea id="ap-desc" class="w-full p-2 border border-gray-200 rounded-lg mt-1 h-20 outline-none focus:border-black"></textarea></div>
                                 
-                                <div>
-                                    <label class="text-xs font-bold text-gray-500 uppercase">Upload Image from Gallery</label>
-                                    <input type="file" id="ap-image" accept="image/*" class="w-full p-2 border rounded mt-1 text-sm bg-white">
-                                    <p class="text-[10px] text-green-600 mt-1 font-bold" id="ap-image-help">✓ Free Mode: Image will be compressed and saved directly to Realtime Database (No Storage needed!)</p>
+                                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                                    <label class="text-xs font-bold text-gray-500 uppercase tracking-widest flex items-center gap-2 mb-2"><i data-lucide="image" class="w-4 h-4"></i> Upload Image</label>
+                                    <input type="file" id="ap-image" accept="image/*" class="w-full text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-black file:text-white hover:file:bg-gray-800 cursor-pointer">
+                                    <p class="text-[10px] text-green-600 mt-2 font-bold" id="ap-image-help">✓ Image will be auto-compressed and saved for free directly to the database.</p>
                                 </div>
                             </div>
                             <div class="mt-6 flex justify-end gap-3">
-                                <button onclick="document.getElementById('add-prod-modal').classList.add('hidden')" class="px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 rounded">Cancel</button>
-                                <button onclick="window.saveProduct()" id="btn-save-prod" class="bg-black text-white px-4 py-2 text-sm rounded hover:bg-gray-800">Save Product</button>
+                                <button onclick="document.getElementById('add-prod-modal').classList.add('hidden')" class="px-4 py-2 text-sm text-gray-500 hover:bg-gray-100 rounded-lg font-bold">Cancel</button>
+                                <button onclick="window.saveProduct()" id="btn-save-prod" class="bg-black text-white px-6 py-2 text-sm rounded-lg hover:bg-gray-800 font-bold shadow-md">Save Product</button>
                             </div>
                         </div>
                     </div>
@@ -950,19 +1006,19 @@
                 const s = window.storeData.settings;
                 content.innerHTML = `
                     <h2 class="text-2xl font-serif mb-6">Store Settings</h2>
-                    <div class="bg-white border border-gray-200 rounded-lg p-6 max-w-lg space-y-6">
+                    <div class="bg-white border border-gray-200 rounded-xl p-6 max-w-lg space-y-6 shadow-sm">
                         <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase block mb-2">Store Name</label>
-                            <input type="text" id="set-name" value="${s.storeName}" class="w-full p-3 border rounded focus:ring-1 focus:ring-black outline-none">
+                            <label class="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">Store Name</label>
+                            <input type="text" id="set-name" value="${s.storeName}" class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-black outline-none font-bold">
                         </div>
                         <div>
-                            <label class="text-xs font-bold text-gray-500 uppercase block mb-2">Theme</label>
-                            <select id="set-theme" class="w-full p-3 border rounded focus:ring-1 focus:ring-black outline-none bg-white">
+                            <label class="text-xs font-bold text-gray-500 uppercase tracking-widest block mb-2">Theme</label>
+                            <select id="set-theme" class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-black outline-none bg-white font-bold cursor-pointer">
                                 <option value="light" ${s.theme==='light'?'selected':''}>Light Minimalist</option>
                                 <option value="dark" ${s.theme==='dark'?'selected':''}>Dark Luxury</option>
                             </select>
                         </div>
-                        <button onclick="window.saveSettings()" class="bg-black text-white px-6 py-3 text-sm uppercase tracking-widest rounded hover:bg-gray-800 w-full">Save Changes</button>
+                        <button onclick="window.saveSettings()" class="bg-black text-white px-6 py-3 text-sm uppercase tracking-widest rounded-lg hover:bg-gray-800 w-full font-bold shadow-md">Save Changes</button>
                     </div>
                 `;
             }
@@ -1099,13 +1155,12 @@
             } catch(e) { console.error(e); alert("Failed to save."); }
         };
 
-        // Seed Initial Data
         function seedInitialData() {
             const mock = [
-                { title: 'The Minimalist Oversized Trench', price: 245, description: 'Crafted from water-resistant organic cotton gabardine. Essential transitional piece.', image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800' },
-                { title: 'Ribbed Knit Midi Dress', price: 135, description: 'Figure-hugging ribbed knit dress made from a sustainable viscose blend.', image: 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&q=80&w=800' },
-                { title: 'Leather Crossbody Bag', price: 195, description: 'Minimalist crossbody bag crafted from full-grain Italian leather.', image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=80&w=800' },
-                { title: 'Matte Ceramic Vase', price: 65, description: 'Hand-thrown ceramic vase with a textured matte finish.', image: 'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&q=80&w=800' }
+                { title: 'The Minimalist Oversized Trench', price: 14999, description: 'Crafted from water-resistant organic cotton gabardine. Essential transitional piece.', image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&q=80&w=800' },
+                { title: 'Ribbed Knit Midi Dress', price: 8999, description: 'Figure-hugging ribbed knit dress made from a sustainable viscose blend.', image: 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?auto=format&fit=crop&q=80&w=800' },
+                { title: 'Leather Crossbody Bag', price: 11999, description: 'Minimalist crossbody bag crafted from full-grain Italian leather.', image: 'https://images.unsplash.com/photo-1590874103328-eac38a683ce7?auto=format&fit=crop&q=80&w=800' },
+                { title: 'Matte Ceramic Vase', price: 3499, description: 'Hand-thrown ceramic vase with a textured matte finish.', image: 'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&q=80&w=800' }
             ];
             mock.forEach(m => push(ref(db, 'products'), m));
             set(ref(db, 'settings'), window.storeData.settings);
