@@ -49,9 +49,31 @@
 
         body {
             background-color: var(--bg-color);
+            background-image: radial-gradient(at 0% 0%, hsla(253,16%,7%,0.03) 0, transparent 50%), radial-gradient(at 50% 0%, hsla(225,39%,30%,0.03) 0, transparent 50%), radial-gradient(at 100% 0%, hsla(339,49%,30%,0.03) 0, transparent 50%);
             color: var(--text-color);
             transition: background-color 0.3s, color 0.3s;
             -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+        .dark-theme .glass-card {
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-header {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .dark-theme .glass-header {
+            background: rgba(17, 24, 39, 0.85);
         }
 
         .theme-border { border-color: var(--border-color); }
@@ -88,7 +110,7 @@
             Free shipping on orders over $150
         </div>
         
-        <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b theme-border shadow-sm transition-colors" style="background-color: var(--bg-color);">
+        <header class="sticky top-0 z-40 glass-header border-b theme-border shadow-sm transition-colors">
             <div class="max-w-[1600px] mx-auto px-4 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
                 
                 <div class="flex-1 flex items-center">
@@ -96,7 +118,8 @@
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                     <nav class="hidden lg:flex items-center gap-8">
-                        <button onclick="window.navigate('plp')" class="text-sm tracking-wide hover:opacity-50 transition-colors uppercase">Shop All</button>
+                        <button onclick="window.navigate('plp')" class="text-sm tracking-wide hover:opacity-50 transition-colors uppercase font-medium">Shop All</button>
+                        <button id="header-admin-link" onclick="window.openAdminPanel()" class="hidden text-sm tracking-wide text-red-600 hover:text-red-800 transition-colors uppercase font-bold flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4"></i> Admin Panel</button>
                     </nav>
                 </div>
 
@@ -127,6 +150,7 @@
                 <button onclick="window.navigate('home'); window.toggleMenu(false);" class="text-left text-lg uppercase tracking-widest hover:opacity-50">Home</button>
                 <button onclick="window.navigate('plp'); window.toggleMenu(false);" class="text-left text-lg uppercase tracking-widest hover:opacity-50">Shop All</button>
                 <button onclick="window.handleUserClick(); window.toggleMenu(false);" class="text-left text-lg uppercase tracking-widest hover:opacity-50">My Account</button>
+                <button id="mobile-admin-link" onclick="window.openAdminPanel(); window.toggleMenu(false);" class="hidden text-left text-lg uppercase tracking-widest text-red-600 font-bold hover:opacity-50">Admin Panel</button>
             </div>
         </div>
 
@@ -216,6 +240,17 @@
             window.storeData.user = user;
             window.storeData.isAdmin = user && user.email === ADMIN_EMAIL;
             
+            // Show/Hide Admin Link in Header & Mobile Menu
+            const headerAdmin = document.getElementById('header-admin-link');
+            const mobileAdmin = document.getElementById('mobile-admin-link');
+            if (window.storeData.isAdmin) {
+                if(headerAdmin) headerAdmin.classList.remove('hidden');
+                if(mobileAdmin) mobileAdmin.classList.remove('hidden');
+            } else {
+                if(headerAdmin) headerAdmin.classList.add('hidden');
+                if(mobileAdmin) mobileAdmin.classList.add('hidden');
+            }
+
             if (window.storeData.currentView === 'profile') {
                 window.renderStore();
             }
@@ -393,17 +428,18 @@
                 const featured = products.slice(0, 4);
                 html = `
                     <div class="relative h-[85vh] w-full bg-gray-900 flex items-center justify-center overflow-hidden cursor-pointer" onclick="window.navigate('plp')">
-                        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=2000" class="absolute inset-0 w-full h-full object-cover opacity-60"/>
-                        <div class="relative z-10 text-center px-4 flex flex-col items-center">
+                        <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=2000" class="absolute inset-0 w-full h-full object-cover opacity-70"/>
+                        <div class="absolute inset-0 bg-black/20 backdrop-blur-[2px]"></div>
+                        <div class="relative z-10 text-center px-4 flex flex-col items-center glass-card p-12 rounded-3xl !border-white/20">
                             <p class="text-white text-xs sm:text-sm tracking-[0.3em] uppercase mb-4 drop-shadow-md">The New Standard</p>
                             <h1 class="text-5xl sm:text-7xl font-serif text-white mb-8 drop-shadow-lg">Autumn Collection</h1>
-                            <button class="bg-white text-black hover:bg-gray-100 uppercase text-xs px-8 py-3 tracking-widest transition-colors font-medium">Shop Now</button>
+                            <button class="bg-white text-black hover:bg-gray-100 uppercase text-xs px-10 py-4 tracking-widest transition-colors font-bold rounded-full">Shop Now</button>
                         </div>
                     </div>
                     <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-16 sm:py-24">
                         <div class="flex justify-between items-end mb-10 border-b theme-border pb-4">
                             <h2 class="text-2xl sm:text-3xl font-serif tracking-wide">Trending Now</h2>
-                            <button onclick="window.navigate('plp')" class="text-xs uppercase tracking-widest opacity-70 hover:opacity-100">View All</button>
+                            <button onclick="window.navigate('plp')" class="text-xs uppercase tracking-widest opacity-70 hover:opacity-100 font-bold flex items-center gap-2">View All <i data-lucide="arrow-right" class="w-4 h-4"></i></button>
                         </div>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8">
                             ${featured.map(p => productCardHTML(p)).join('')}
@@ -426,38 +462,38 @@
                 const p = window.storeData.activeProduct;
                 const related = products.filter(prod => prod.id !== p.id).slice(0, 4);
                 html = `
-                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 text-[10px] uppercase tracking-widest opacity-50">
+                    <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 text-[10px] uppercase tracking-widest opacity-50 font-bold">
                         <span class="cursor-pointer hover:opacity-100" onclick="window.navigate('home')">Home</span> / 
                         <span class="cursor-pointer hover:opacity-100" onclick="window.navigate('plp')">Shop</span> / 
                         <span>${p.title}</span>
                     </div>
                     <div class="max-w-[1600px] mx-auto px-4 sm:px-8 py-4 flex flex-col md:flex-row gap-8 lg:gap-16 pb-24 border-b theme-border">
                         <div class="w-full md:w-3/5 lg:w-2/3">
-                            <div class="w-full aspect-[4/5] bg-gray-50 dark:bg-gray-800">
+                            <div class="w-full aspect-[4/5] bg-gray-50 dark:bg-gray-800 rounded-2xl overflow-hidden shadow-sm border theme-border">
                                 <img src="${p.image}" class="w-full h-full object-cover" />
                             </div>
                         </div>
                         <div class="w-full md:w-2/5 lg:w-1/3">
-                            <div class="sticky top-28 space-y-8">
+                            <div class="sticky top-28 space-y-8 glass-card p-8 rounded-3xl">
                                 <div>
-                                    <p class="text-[10px] uppercase tracking-widest opacity-60 mb-2">${window.storeData.settings.storeName} EXCLUSIVE</p>
-                                    <h1 class="text-2xl sm:text-3xl font-serif mb-4">${p.title}</h1>
-                                    <span class="text-xl font-medium">$${parseFloat(p.price).toFixed(2)}</span>
+                                    <p class="text-[10px] uppercase tracking-widest opacity-60 mb-2 font-bold flex items-center gap-2"><i data-lucide="award" class="w-4 h-4"></i> ${window.storeData.settings.storeName} EXCLUSIVE</p>
+                                    <h1 class="text-2xl sm:text-4xl font-serif mb-4 leading-tight">${p.title}</h1>
+                                    <div class="flex items-center gap-2 mb-4">
+                                        <div class="flex items-center">
+                                            <i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i><i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i><i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i><i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i><i data-lucide="star" class="w-4 h-4 fill-yellow-400 text-yellow-400"></i>
+                                        </div>
+                                        <span class="text-xs opacity-60">(124 Reviews)</span>
+                                    </div>
+                                    <span class="text-2xl font-medium">$${parseFloat(p.price).toFixed(2)}</span>
                                 </div>
                                 <div class="pt-6 border-t theme-border">
                                     <p class="text-sm opacity-80 leading-relaxed font-light">${p.description}</p>
                                 </div>
-                                <button onclick="window.addToCart('${p.id}')" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-colors dark:bg-white dark:text-black">
+                                <button onclick="window.addToCart('${p.id}')" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 transition-all transform hover:-translate-y-1 rounded-full shadow-lg dark:bg-white dark:text-black font-bold">
                                     Add to Bag
                                 </button>
                                 
-                                <div class="space-y-4 pt-8">
-                                    <details class="group border-t theme-border pt-4">
-                                        <summary class="flex justify-between items-center font-medium cursor-pointer list-none text-sm uppercase tracking-wide">
-                                            <span>Product Details</span>
-                                            <span class="transition group-open:rotate-180">
-                                                <i data-lucide="chevron-down" class="w-4 h-4"></i>
-                                            </span>
+                                <div class="space-y-4 pt-4">
                                         </summary>
                                         <div class="text-sm opacity-70 mt-3 font-light leading-relaxed">
                                             Premium quality materials. Designed for longevity and everyday comfort. Imported.
@@ -568,7 +604,7 @@
                         <div class="max-w-md mx-auto py-24 px-4 text-center">
                             <h2 class="text-3xl font-serif mb-6">Account Login</h2>
                             <p class="opacity-60 text-sm mb-8">Sign in to track your orders, save products, and experience faster checkouts.</p>
-                            <button onclick="window.loginWithGoogle()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 flex items-center justify-center gap-3 dark:bg-white dark:text-black">
+                            <button onclick="window.loginWithGoogle()" class="w-full py-4 uppercase tracking-widest bg-black text-white hover:bg-gray-800 flex items-center justify-center gap-3 rounded-full shadow-lg dark:bg-white dark:text-black font-bold">
                                 <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="currentColor" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="currentColor" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
                                 Continue with Google
                             </button>
@@ -599,35 +635,47 @@
                             <div class="w-full md:w-3/4">
                                 <h2 class="text-2xl font-serif mb-8 border-b theme-border pb-4">My Orders & Tracking</h2>
                                 ${myOrders.length === 0 ? 
-                                    `<p class="opacity-60">You haven't placed any orders yet.</p>` 
+                                    `<div class="glass-card p-12 rounded-3xl text-center flex flex-col items-center">
+                                        <i data-lucide="package-open" class="w-12 h-12 mb-4 opacity-20"></i>
+                                        <p class="opacity-60 mb-6">You haven't placed any orders yet.</p>
+                                        <button onclick="window.navigate('plp')" class="px-8 py-3 bg-black text-white text-xs uppercase tracking-widest rounded-full dark:bg-white dark:text-black">Start Shopping</button>
+                                    </div>` 
                                     : 
-                                    `<div class="space-y-6">
+                                    `<div class="space-y-8">
                                         ${myOrders.map(([id, o]) => `
-                                            <div class="border theme-border rounded-lg p-6">
-                                                <div class="flex justify-between items-center mb-4 border-b theme-border pb-4">
+                                            <div class="glass-card rounded-2xl p-6 shadow-sm">
+                                                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 border-b theme-border pb-4 gap-4">
                                                     <div>
-                                                        <p class="text-xs uppercase tracking-widest opacity-60">Order ID</p>
-                                                        <p class="font-medium">${id.substring(1,9).toUpperCase()}</p>
+                                                        <p class="text-xs uppercase tracking-widest opacity-60 mb-1">Order ID</p>
+                                                        <p class="font-bold font-serif text-lg">#${id.substring(1,9).toUpperCase()}</p>
                                                     </div>
                                                     <div class="text-right">
-                                                        <p class="text-xs uppercase tracking-widest opacity-60">Status</p>
-                                                        <span class="inline-block px-3 py-1 text-xs font-bold uppercase rounded-full ${getStatusColor(o.status)}">${o.status}</span>
+                                                        <span class="inline-block px-4 py-1.5 text-xs font-bold uppercase rounded-full ${getStatusColor(o.status)}">${o.status}</span>
                                                     </div>
                                                 </div>
-                                                <div class="space-y-3 mb-4">
+                                                
+                                                <div class="mb-8 overflow-x-auto pb-4">
+                                                    ${getTrackingUI(o.status)}
+                                                </div>
+
+                                                <h4 class="text-xs font-bold uppercase tracking-widest opacity-50 mb-4">Items in Order</h4>
+                                                <div class="space-y-4 mb-6 bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl">
                                                     ${o.items.map(item => `
                                                         <div class="flex justify-between items-center text-sm">
-                                                            <div class="flex items-center gap-3">
-                                                                <img src="${item.image}" class="w-10 h-10 object-cover rounded">
-                                                                <span>${item.title} (x${item.quantity})</span>
+                                                            <div class="flex items-center gap-4">
+                                                                <img src="${item.image}" class="w-12 h-16 object-cover rounded shadow-sm border theme-border">
+                                                                <div>
+                                                                    <p class="font-medium line-clamp-1">${item.title}</p>
+                                                                    <p class="text-xs opacity-60 mt-1">Qty: ${item.quantity}</p>
+                                                                </div>
                                                             </div>
-                                                            <span>$${(item.price * item.quantity).toFixed(2)}</span>
+                                                            <span class="font-bold">$${(item.price * item.quantity).toFixed(2)}</span>
                                                         </div>
                                                     `).join('')}
                                                 </div>
-                                                <div class="flex justify-between items-center pt-4 border-t theme-border text-sm">
-                                                    <span class="opacity-60">${new Date(o.date).toLocaleDateString()}</span>
-                                                    <span class="font-bold text-lg">Total: $${parseFloat(o.total).toFixed(2)}</span>
+                                                <div class="flex justify-between items-center pt-4 border-t theme-border">
+                                                    <span class="opacity-60 text-sm"><i data-lucide="calendar" class="w-4 h-4 inline mr-1"></i> ${new Date(o.date).toLocaleDateString()}</span>
+                                                    <span class="font-serif font-bold text-2xl text-black dark:text-white">Total: $${parseFloat(o.total).toFixed(2)}</span>
                                                 </div>
                                             </div>
                                         `).join('')}
@@ -643,6 +691,38 @@
             lucide.createIcons();
         };
 
+        // Helper function for Visual Tracking Bar
+        function getTrackingUI(status) {
+            const steps = ['New', 'Processing', 'Shipped', 'Delivered'];
+            let currentIndex = steps.indexOf(status);
+            
+            if (status === 'Cancelled') {
+                return `<div class="w-full bg-red-50 text-red-600 border border-red-200 p-4 rounded-xl flex items-center gap-3"><i data-lucide="x-circle" class="w-5 h-5"></i> <span class="font-bold text-sm">This order has been cancelled.</span></div>`;
+            }
+            
+            let html = '<div class="flex items-center justify-between w-full min-w-[300px] max-w-xl mx-auto relative">';
+            // Background line
+            html += '<div class="absolute left-4 right-4 top-1/2 -translate-y-1/2 h-1 bg-gray-200 dark:bg-gray-700 -z-10 rounded-full"></div>';
+            // Active line progress
+            let progress = (currentIndex / (steps.length - 1)) * 100;
+            html += `<div class="absolute left-4 top-1/2 -translate-y-1/2 h-1 bg-green-500 -z-10 rounded-full transition-all duration-1000" style="width: calc(${progress}% - 2rem);"></div>`;
+            
+            steps.forEach((step, idx) => {
+                let isCompleted = idx <= currentIndex;
+                let isActive = idx === currentIndex;
+                html += `
+                    <div class="flex flex-col items-center gap-2 bg-transparent">
+                        <div class="w-8 h-8 rounded-full flex items-center justify-center border-4 transition-colors duration-500 ${isCompleted ? 'border-green-500 bg-white text-green-500 shadow-md' : 'border-gray-200 bg-white text-transparent dark:border-gray-700 dark:bg-gray-800'} ${isActive ? 'ring-4 ring-green-100 dark:ring-green-900/30' : ''}">
+                            ${isCompleted ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                        </div>
+                        <span class="text-[10px] uppercase tracking-widest ${isCompleted ? 'text-black dark:text-white font-bold' : 'text-gray-400'}">${step}</span>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            return html;
+        }
+
         function getStatusColor(status) {
             switch(status) {
                 case 'Processing': return 'bg-yellow-100 text-yellow-800';
@@ -655,13 +735,21 @@
 
         function productCardHTML(p) {
             return `
-            <div class="group cursor-pointer flex flex-col" onclick="window.navigate('pdp', '${p.id}')">
-                <div class="w-full aspect-[4/5] theme-bg-accent overflow-hidden relative mb-4">
+            <div class="group cursor-pointer flex flex-col glass-card rounded-2xl overflow-hidden p-3 transition-all hover:shadow-xl hover:-translate-y-1 border-white/50 dark:border-white/10" onclick="window.navigate('pdp', '${p.id}')">
+                <div class="w-full aspect-[4/5] bg-gray-50 dark:bg-gray-800 overflow-hidden relative mb-4 rounded-xl">
                     <img src="${p.image}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy"/>
                 </div>
-                <div class="flex flex-col flex-grow text-center">
-                    <h3 class="font-medium text-sm tracking-wide mb-1">${p.title}</h3>
-                    <span class="font-medium text-sm opacity-80">$${parseFloat(p.price).toFixed(2)}</span>
+                <div class="flex flex-col flex-grow text-center px-2">
+                    <h3 class="font-medium text-sm tracking-wide mb-2 line-clamp-1">${p.title}</h3>
+                    <div class="flex justify-center items-center gap-1 mb-2">
+                        <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <svg class="w-3 h-3 text-yellow-400 fill-yellow-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                        <span class="text-[10px] text-gray-500 ml-1">(124)</span>
+                    </div>
+                    <span class="font-bold text-sm">$${parseFloat(p.price).toFixed(2)}</span>
                 </div>
             </div>`;
         }
@@ -722,59 +810,8 @@
                 alert(`Order Placed Successfully via ${paymentMode}!`);
                 if(user) window.navigate('profile');
                 else window.navigate('home');
-            } catch(e) {
-                console.error("Order Error:", e);
-                alert("Order Failed! Please check your Firebase Realtime Database Rules: " + e.message);
-            } finally {
-                document.getElementById('loader-overlay').style.opacity = '0';
-                setTimeout(() => document.getElementById('loader-overlay').style.display = 'none', 300);
-            }
-        };
-
-
-        // --- ADMIN LOGIC ---
-        window.openAdminPanel = () => {
-            if(window.storeData.isAdmin) {
-                document.getElementById('store-layout').style.display = 'none';
-                document.getElementById('admin-layout').style.display = 'flex';
-                window.navigateAdmin('dashboard');
-            } else {
-                alert("Unauthorized! Only admin can access this panel.");
-            }
-        };
-
-        window.exitAdminPanel = () => {
-            document.getElementById('admin-layout').style.display = 'none';
-            document.getElementById('store-layout').style.display = 'flex';
-            window.navigate('home');
-        };
-
-        window.navigateAdmin = (view) => {
-            window.storeData.adminView = view;
-            window.renderAdmin();
-        };
-
-        window.renderAdmin = () => {
-            const content = document.getElementById('admin-content');
-            const view = window.storeData.adminView;
-            
-            if (view === 'dashboard') {
-                const orders = Object.entries(window.storeData.orders).reverse();
-                let revenue = 0;
-                orders.forEach(([id, o]) => revenue += o.total);
-
-                content.innerHTML = `
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
-                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Total Revenue</p>
-                            <h2 class="text-3xl font-serif">$${revenue.toFixed(2)}</h2>
-                        </div>
-                        <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
-                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Total Orders</p>
-                            <h2 class="text-3xl font-serif">${orders.length}</h2>
-                        </div>
-                        <div class="bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
-                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2">Products</p>
+                        <div class="bg-white p-6 border border-gray-200 rounded-xl shadow-sm">
+                            <p class="text-sm text-gray-500 uppercase tracking-widest mb-2 font-bold"><i data-lucide="package" class="w-4 h-4 inline mb-1"></i> Products</p>
                             <h2 class="text-3xl font-serif">${Object.keys(window.storeData.products).length}</h2>
                         </div>
                     </div>
@@ -784,32 +821,83 @@
                 const orders = Object.entries(window.storeData.orders).reverse();
                 content.innerHTML = `
                     <h2 class="text-2xl font-serif mb-6">Manage Orders</h2>
-                    <div class="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
-                        <table class="w-full text-left text-sm whitespace-nowrap">
-                            <thead class="bg-gray-50 border-b border-gray-200 uppercase text-xs tracking-wider text-gray-500">
-                                <tr><th class="p-4">ID</th><th class="p-4">Customer</th><th class="p-4">Date</th><th class="p-4">Total</th><th class="p-4">Method</th><th class="p-4">Status</th></tr>
-                            </thead>
-                            <tbody>
-                                ${orders.map(([id, o]) => `
-                                    <tr class="border-b border-gray-100 last:border-0 hover:bg-gray-50">
-                                        <td class="p-4 font-medium">${id.substring(1,8).toUpperCase()}</td>
-                                        <td class="p-4">${o.customer.name} <br><span class="text-xs text-gray-400">${o.customer.email}</span></td>
-                                        <td class="p-4">${new Date(o.date).toLocaleDateString()}</td>
-                                        <td class="p-4 font-medium">$${parseFloat(o.total).toFixed(2)}</td>
-                                        <td class="p-4">${o.paymentMethod || 'N/A'}</td>
-                                        <td class="p-4">
-                                            <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-xs p-1 border rounded bg-white font-medium ${getStatusColor(o.status)}">
-                                                <option value="New" ${o.status==='New'?'selected':''}>New</option>
+                    <div class="space-y-6">
+                        ${orders.map(([id, o]) => `
+                            <div class="bg-white border border-gray-200 rounded-2xl p-6 shadow-sm overflow-hidden relative">
+                                <!-- Order Header -->
+                                <div class="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-100 pb-4 mb-6 gap-4">
+                                    <div>
+                                        <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Order ID</p>
+                                        <p class="font-serif text-xl font-bold">#${id.substring(1,9).toUpperCase()}</p>
+                                        <p class="text-xs text-gray-500 mt-1"><i data-lucide="calendar" class="w-3 h-3 inline mr-1"></i>${new Date(o.date).toLocaleString()}</p>
+                                    </div>
+                                    <div class="flex items-center gap-4 bg-gray-50 p-2 rounded-xl border border-gray-100">
+                                        <div class="px-3 border-r border-gray-200">
+                                            <p class="text-[10px] text-gray-500 uppercase font-bold mb-1">Payment</p>
+                                            <span class="text-sm font-bold">${o.paymentMethod || 'N/A'}</span>
+                                        </div>
+                                        <div class="pl-1">
+                                            <p class="text-[10px] text-gray-500 uppercase font-bold mb-1">Action / Status</p>
+                                            <select onchange="window.updateOrderStatus('${id}', this.value)" class="text-xs px-3 py-1.5 border rounded-lg bg-white font-bold focus:ring-2 focus:ring-black outline-none shadow-sm cursor-pointer ${getStatusColor(o.status)}">
+                                                <option value="New" ${o.status==='New'?'selected':''}>New Order</option>
                                                 <option value="Processing" ${o.status==='Processing'?'selected':''}>Processing</option>
                                                 <option value="Shipped" ${o.status==='Shipped'?'selected':''}>Shipped</option>
                                                 <option value="Delivered" ${o.status==='Delivered'?'selected':''}>Delivered</option>
                                                 <option value="Cancelled" ${o.status==='Cancelled'?'selected':''}>Cancelled</option>
                                             </select>
-                                        </td>
-                                    </tr>
-                                `).join('') || '<tr><td colspan="6" class="p-4 text-center text-gray-500">No orders yet.</td></tr>'}
-                            </tbody>
-                        </table>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Order Body -->
+                                <div class="flex flex-col lg:flex-row gap-8">
+                                    <!-- Items Ordered -->
+                                    <div class="flex-1 space-y-4">
+                                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100 pb-2 flex items-center gap-2"><i data-lucide="shopping-cart" class="w-4 h-4"></i> Items Ordered</h4>
+                                        <div class="space-y-4">
+                                            ${o.items.map(item => `
+                                                <div class="flex items-center gap-4 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                                    <img src="${item.image}" class="w-16 h-20 object-cover rounded-md border border-gray-200 shadow-sm bg-white">
+                                                    <div class="flex-1">
+                                                        <p class="text-sm font-bold line-clamp-1 mb-1">${item.title}</p>
+                                                        <span class="inline-block bg-white px-2 py-1 rounded text-xs font-medium text-gray-600 border border-gray-200 shadow-sm">Qty: ${item.quantity} &nbsp;|&nbsp; $${parseFloat(item.price).toFixed(2)} each</span>
+                                                    </div>
+                                                    <p class="text-lg font-bold text-gray-900">$${(item.price * item.quantity).toFixed(2)}</p>
+                                                </div>
+                                            `).join('')}
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Customer Info Sidebar -->
+                                    <div class="w-full lg:w-1/3 bg-gray-50 rounded-2xl p-5 border border-gray-200 h-fit">
+                                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-gray-200 pb-2 mb-4 flex items-center gap-2"><i data-lucide="user" class="w-4 h-4"></i> Customer Details</h4>
+                                        <div class="space-y-3">
+                                            <div>
+                                                <p class="text-[10px] text-gray-500 uppercase font-bold">Name</p>
+                                                <p class="text-sm font-bold text-gray-900">${o.customer.name}</p>
+                                            </div>
+                                            <div>
+                                                <p class="text-[10px] text-gray-500 uppercase font-bold">Contact Email</p>
+                                                <a href="mailto:${o.customer.email}" class="text-sm text-blue-600 hover:underline font-medium">${o.customer.email}</a>
+                                            </div>
+                                            <div>
+                                                <p class="text-[10px] text-gray-500 uppercase font-bold">Shipping Address</p>
+                                                <p class="text-sm text-gray-700 leading-relaxed bg-white p-3 rounded-lg border border-gray-200 mt-1 shadow-sm">
+                                                    ${o.customer.address},<br>
+                                                    ${o.customer.district}, ${o.customer.state}<br>
+                                                    <span class="font-bold mt-1 block">PIN: ${o.customer.pincode}</span>
+                                                </p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="mt-6 pt-4 border-t border-gray-200 flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                                            <span class="text-xs font-bold uppercase tracking-widest text-gray-500">Total Amount</span>
+                                            <span class="text-2xl font-serif font-bold text-black">$${parseFloat(o.total).toFixed(2)}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('') || '<div class="text-center py-12 text-gray-500 bg-white rounded-2xl border border-gray-200"><i data-lucide="inbox" class="w-12 h-12 mx-auto mb-4 opacity-20"></i><p>No orders found.</p></div>'}
                     </div>
                 `;
             }
